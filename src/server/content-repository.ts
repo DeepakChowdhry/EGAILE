@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { defaultSite, pagePath, siteSchema, type SiteContent } from '@/lib/content';
+import { defaultSite, pagePath, siteSchema, updateServiceArea, type SiteContent } from '@/lib/content';
 import { readStore, transaction, type Store, type RecordData } from './db';
 import { backend } from './db';
 import { unstable_cache } from 'next/cache';
@@ -18,7 +18,9 @@ async function getDraft(store: Store): Promise<{ site: SiteContent; version: num
   );
   if (pages.length > 150) throw new Error('CONTENT_LIMIT');
   return {
-    site: siteSchema.parse({ ...head.settings, pages: pages.map((p) => p.page) }),
+    site: updateServiceArea(
+      siteSchema.parse({ ...head.settings, pages: pages.map((p) => p.page) }),
+    ),
     version: head.version,
   };
 }
@@ -27,7 +29,7 @@ async function loadPublished(): Promise<{ site: SiteContent; version: number }> 
     await readStore()
   ).get<RecordData & { site: SiteContent; version: number }>('publishedContent', 'site');
   if (!head) return { site: structuredClone(defaultSite), version: 1 };
-  return { site: siteSchema.parse(head.site), version: head.version };
+  return { site: updateServiceArea(siteSchema.parse(head.site)), version: head.version };
 }
 const cachedPublished = unstable_cache(loadPublished, ['egaile-public-content-v1'], {
   tags: ['egaile-public-content'],

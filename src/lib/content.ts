@@ -161,6 +161,40 @@ export const siteSchema = z
 export type SiteContent = z.infer<typeof siteSchema>;
 export type ContentPage = z.infer<typeof pageSchema>;
 export type Section = z.infer<typeof sectionSchema>;
+// Update geography in the original public copy, including content saved before the change.
+function updateRegion(text: string) {
+  return text
+    .replace(
+      /\bacross Delhi, Gurugram, Noida, Ghaziabad, Faridabad and the wider NCR\b/g,
+      'across India',
+    )
+    .replace(/\bDELHI NCR\b/g, 'INDIA')
+    .replace(/\b(?:Delhi )?NCR\b/gi, 'India');
+}
+
+export function updateServiceArea(site: SiteContent): SiteContent {
+  return {
+    ...site,
+    sections: site.sections.map((section) =>
+      section.type === 'about'
+        ? { ...section, eyebrow: updateRegion(section.eyebrow), body: updateRegion(section.body) }
+        : section,
+    ),
+    pages: site.pages.map((page) =>
+      (page.type === 'page' && page.slug === 'about') ||
+      (page.type === 'industry' && page.slug === 'smes')
+        ? {
+            ...page,
+            summary: updateRegion(page.summary),
+            body: updateRegion(page.body),
+            seoTitle: updateRegion(page.seoTitle),
+            seoDescription: updateRegion(page.seoDescription),
+          }
+        : page,
+    ),
+  };
+}
+
 export function pagePath(p: Pick<ContentPage, 'type' | 'slug'>) {
   return (
     (p.type === 'service'

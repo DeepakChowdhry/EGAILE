@@ -42,9 +42,9 @@
       "id": "10000000-0000-4000-8000-000000000006",
       "type": "about",
       "enabled": true,
-      "eyebrow": "ABOUT EGAILE · DELHI NCR",
+      "eyebrow": "ABOUT EGAILE · INDIA",
       "title": "Small business ambition.\nPractical technology.",
-      "body": "EGAILE helps small and medium organisations in Delhi NCR understand where work gets stuck — and what can work better.\n\nFrom service businesses and local enterprises to software teams, we look at the processes behind everyday work. Then we help you choose a practical next step: a simpler workflow, connected tools, useful automation or a carefully scoped AI pilot.",
+      "body": "EGAILE helps small and medium organisations in India understand where work gets stuck — and what can work better.\n\nFrom service businesses and local enterprises to software teams, we look at the processes behind everyday work. Then we help you choose a practical next step: a simpler workflow, connected tools, useful automation or a carefully scoped AI pilot.",
       "linkLabel": "Get to know EGAILE",
       "linkHref": "/about",
       "image": "/images/egaile-sme-workshop.webp",
@@ -294,7 +294,7 @@
       "slug": "smes",
       "published": true,
       "title": "Practical improvement.\nFor growing businesses.",
-      "summary": "Process assessment and practical technology advisory for small and medium organisations, with a focus on Delhi NCR.",
+      "summary": "Process assessment and practical technology advisory for small and medium organisations, with a focus on India.",
       "body": "Manual reports, repeated data entry and disconnected tools can consume time without making the business better. We start by understanding the work and its handoffs.\n\nThe next step might be a simpler process, a better use of existing tools, automation or a bounded AI pilot. The choice follows the problem.",
       "deliverables": [
         "Operational workflows",
@@ -303,7 +303,7 @@
         "Tool and integration opportunities"
       ],
       "seoTitle": "Practical improvement.\nFor growing businesses. | EGAILE",
-      "seoDescription": "Process assessment and practical technology advisory for small and medium organisations, with a focus on Delhi NCR."
+      "seoDescription": "Process assessment and practical technology advisory for small and medium organisations, with a focus on India."
     },
     {
       "id": "10000000-0000-4000-8000-000000000022",
@@ -323,16 +323,16 @@
       "slug": "about",
       "published": true,
       "title": "About EGAILE.\nBuilt for growing SMEs.",
-      "summary": "Process-first IT consultancy for small and medium organisations in Delhi NCR, using practical AI, automation and connected tools.",
-      "body": "As a business grows, the work between its systems and teams can become harder to manage. Repeated data entry, spreadsheet reporting and unclear handoffs can take attention away from customers and delivery.\n\nWe help business owners and teams examine those gaps and decide what is worth improving. The answer may be an operational change, better use of a tool you already have, a system integration or an AI-assisted workflow with human oversight.\n\nOur focus is SMEs across Delhi, Gurugram, Noida, Ghaziabad, Faridabad and the wider NCR. Engagement scope, delivery arrangements and expected outcomes are agreed with each organisation.",
+      "summary": "Process-first IT consultancy for small and medium organisations in India, using practical AI, automation and connected tools.",
+      "body": "As a business grows, the work between its systems and teams can become harder to manage. Repeated data entry, spreadsheet reporting and unclear handoffs can take attention away from customers and delivery.\n\nWe help business owners and teams examine those gaps and decide what is worth improving. The answer may be an operational change, better use of a tool you already have, a system integration or an AI-assisted workflow with human oversight.\n\nOur focus is SMEs across India. Engagement scope, delivery arrangements and expected outcomes are agreed with each organisation.",
       "deliverables": [
         "Process and operational gaps",
         "Practical AI and workflow automation",
         "Productivity for software and service teams",
         "Adoption, ownership and measured improvement"
       ],
-      "seoTitle": "About EGAILE | IT consultancy for Delhi NCR SMEs",
-      "seoDescription": "Meet EGAILE: practical process, AI and automation consultancy for small and medium organisations in Delhi NCR."
+      "seoTitle": "About EGAILE | IT consultancy for India SMEs",
+      "seoDescription": "Meet EGAILE: practical process, AI and automation consultancy for small and medium organisations in India."
     }
   ]
 }
