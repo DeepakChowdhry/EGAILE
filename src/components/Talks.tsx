@@ -59,6 +59,7 @@ function Booking({
   online: boolean;
   preview: boolean;
 }) {
+  const [emails, setEmails] = useState(false);
   const [pending, setPending] = useState(false),
     [error, setError] = useState(''),
     [done, setDone] = useState(false),
@@ -132,6 +133,7 @@ function Booking({
         );
         return;
       }
+      setEmails((await res.json()).email === true);
       setDone(true);
       measure(kind + '_submitted');
     } catch {
@@ -148,8 +150,11 @@ function Booking({
         {seat && talk ? (
           <>
             <p>
-              Keep this date in your calendar. Visit this page when the talk starts. For a private
-              meeting, the organiser will share joining details by email.
+              {emails
+                ? 'Check your inbox for the joining link. If you registered more than 15 minutes in advance, we’ll also email a reminder 15 minutes before the talk. If the email is missing, check spam or contact ' +
+                  supportEmail +
+                  '.'
+                : 'Keep this date in your calendar. Visit this page when the talk starts. For a private meeting, the organiser will share joining details by email.'}
             </p>
             <div className={s.summary}>
               <b>{talk.title}</b>

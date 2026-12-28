@@ -1,4 +1,5 @@
 import { checkOrigin, readJson, safeError } from '@/server/auth';
+import { mailEnabled } from '@/server/talk-mail';
 import { backend } from '@/server/db';
 import { acceptTalk } from '@/server/talks';
 import { submission } from '@/lib/talks';
@@ -31,7 +32,10 @@ export async function POST(req: Request) {
       }
     }
     await acceptTalk(parsed.data, identity);
-    return Response.json({ received: true }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json(
+      { received: true, email: parsed.data.type === 'seat' && mailEnabled() },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   } catch (e) {
     return safeError(e);
   }

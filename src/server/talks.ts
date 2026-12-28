@@ -1,4 +1,5 @@
 import { randomUUID, createHash, createHmac, randomBytes } from 'node:crypto';
+import { deliveryRevision, requestMail, type GuestJob } from './talk-mail';
 import { readStore, transaction, type Store } from './db';
 import {
   asPublic,
@@ -38,12 +39,14 @@ export async function saveSession(
 ) {
   if (published && publishingProblem(input)) throw new Error('INVALID_BODY');
   const id = previous?.id ?? randomUUID();
-  return transaction(async (db) => {
+  const result = await transaction(async (db) => {
     const old = previous ? await current(db, id, previous.version) : null;
     if (!old && (await db.list(sessions, 200)).length >= 200) throw new Error('CONTENT_LIMIT');
     const version = (old?.version ?? 0) + 1,
       updated = new Date().toISOString();
+    const changed = !old || deliveryRevision(old) !== deliveryRevision(input);
     const saved: Session = {
+      mailRevision: changed ? randomUUID() : old.mailRevision || deliveryRevision(old),
       ...input,
       id,
       published,
@@ -60,8 +63,18 @@ export async function saveSession(
     else if (photo === '') await db.delete(photos, id);
     await db.set(sessions, id, saved);
     if (published || old?.published) await db.set('talkSettings', 'series', { updated });
-    return saved;
+    return {
+      saved,
+      notify:
+        !!old &&
+        published &&
+        !input.hostRegistration &&
+        phase(input, Date.now()) === 'Upcoming' &&
+        (changed || !old.published || !!old.hostRegistration),
+    };
   });
+  if (result.notify) await requestMail({ session: id, version: result.saved.version });
+  return result.saved;
 }
 export async function removeSession(id: string, version: number) {
   return transaction(async (db) => {
@@ -84,15 +97,26 @@ export async function guests(id: string) {
   );
 }
 export async function changeGuest(id: string, status: Guest['status'] | 'remove') {
-  await transaction(async (db) => {
+  const restored = await transaction(async (db) => {
     const row = await db.get<Guest>(registrations, id);
     if (!row) throw new Error('NOT_FOUND');
     if (status === 'remove') {
       const stats = await db.get<{ count: number }>('talkCounts', row.session);
       await db.set('talkCounts', row.session, { count: Math.max(0, (stats?.count || 1) - 1) });
       await db.delete(registrations, id);
-    } else await db.set(registrations, id, { ...row, status });
+    } else {
+      const restore =
+        !['Registered', 'Invited'].includes(row.status) &&
+        ['Registered', 'Invited'].includes(status);
+      await db.set(registrations, id, {
+        ...row,
+        status,
+        ...(restore ? { mail: { ...row.mail, wake: 0 } } : {}),
+      });
+      if (restore) return { id, created: row.created };
+    }
   });
+  if (restored) await requestMail(restored);
 }
 export async function acceptTalk(data: Submission, address: string, manual = false) {
   const now = Date.now(),
@@ -103,7 +127,8 @@ export async function acceptTalk(data: Submission, address: string, manual = fal
     createHmac('sha256', process.env.RATE_LIMIT_SECRET || localSecret)
       .update(window + ':' + address)
       .digest('hex');
-  await transaction(async (db) => {
+  const result = await transaction(async (db) => {
+    let job: GuestJob | undefined;
     const rate = await db.get<{ count: number }>('rateLimits', key);
     if (!manual && (rate?.count || 0) >= 12) throw new Error('RATE_LIMITED');
     const { name, email, company } = data;
@@ -121,6 +146,14 @@ export async function acceptTalk(data: Submission, address: string, manual = fal
       const exists = await db.get<Guest>(registrations, id);
       if (exists && manual) throw new Error('IDEMPOTENCY_CONFLICT');
       if (exists?.status === 'Cancelled') throw new Error('INVALID_TRANSITION');
+      if (
+        row.published &&
+        !row.hostRegistration &&
+        (row.meeting || row.stream) &&
+        phase(row, now) === 'Upcoming' &&
+        (!exists || exists.mail?.issue === 'Queue unavailable')
+      )
+        job = { id, created: exists?.created ?? created };
       if (!exists) {
         const stats = await db.get<{ count: number }>('talkCounts', data.session);
         if ((stats?.count ?? 0) >= 1000) throw new Error('CONTENT_LIMIT');
@@ -167,5 +200,7 @@ export async function acceptTalk(data: Submission, address: string, manual = fal
         count: (rate?.count || 0) + 1,
         expires_at: new Date(now + 600000).toISOString(),
       });
+    return job;
   });
+  return result ? await requestMail(result) : false;
 }

@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import { mailEnabled, requestMail, schedule } from '@/server/talk-mail';
+import { readStore } from '@/server/db';
 import { z } from 'zod';
 import { checkOrigin, readJson, requirePermission, safeError } from '@/server/auth';
 import { states, talkFields, publishingProblem, submission } from '@/lib/talks';
@@ -13,6 +16,8 @@ const headers = { 'Cache-Control': 'private, no-store' };
 const result = (data: unknown, status = 200) => Response.json(data, { status, headers });
 const ref = z.strictObject({ id: z.uuid(), version: z.int().positive() });
 const actions = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('checkQueue') }),
+  z.strictObject({ action: z.literal('retryMail'), previous: ref }),
   z.strictObject({
     action: z.literal('save'),
     input: talkFields,
@@ -36,7 +41,13 @@ export async function GET(req: Request) {
       if (!z.uuid().safeParse(session).success) throw new Error('INVALID_BODY');
       return result({ guests: await guests(session) });
     }
-    return result({ sessions: await listSessions() });
+    const check = await (await readStore()).get<{ checked?: string }>('talkSettings', 'mailProbe');
+    return result({
+      sessions: await listSessions(),
+      email: mailEnabled(),
+      canCheck: process.env.VERCEL_ENV === 'production',
+      checked: check?.checked,
+    });
   } catch (e) {
     return safeError(e);
   }
@@ -49,6 +60,21 @@ export async function POST(req: Request) {
     if (!parsed.success) return result({ message: parsed.error.issues[0].message }, 422);
     const a = parsed.data;
     switch (a.action) {
+      case 'checkQueue': {
+        if (process.env.VERCEL_ENV !== 'production') throw new Error('FORBIDDEN');
+        const probe = randomUUID();
+        await (await readStore()).set('talkSettings', 'mailProbe', { probe });
+        await schedule({ probe });
+        break;
+      }
+      case 'retryMail': {
+        if (!(await requestMail({ session: a.previous.id, version: a.previous.version })))
+          return result(
+            { message: 'Email is unavailable. Check the sender and queue settings.' },
+            503,
+          );
+        break;
+      }
       case 'save': {
         const issue = publishingProblem(a.input);
         if (a.published && issue) return result({ message: issue }, 422);

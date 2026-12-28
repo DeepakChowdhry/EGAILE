@@ -32,9 +32,11 @@ export default async function Page() {
           <h2>Expert talks</h2>
           <p>
             When you reserve a seat with EGAILE, we store your name, email, optional company, chosen
-            session and registration status. Owners use these details for invitations, schedule
-            changes and attendance. A short-lived counter limits repeat submissions. Please keep
-            confidential information out of requests. To cancel or request deletion, email{' '}
+            session and registration status. We use these details for confirmations, joining links,
+            schedule changes, a pre-session reminder and attendance. When automatic email is
+            enabled, Resend processes your email address and the session details to send these
+            messages. A short-lived counter limits repeat submissions. Please keep confidential
+            information out of requests. To cancel or request deletion, email{' '}
             <a href="mailto:Support@egaile.com">Support@egaile.com</a>.
           </p>
           <p>
