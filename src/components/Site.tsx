@@ -41,6 +41,7 @@ export function Shell({
             '/about',
             '/contact',
             '/insights',
+            '/case-studies/automotive-packaging',
             '/privacy',
             '/cookies',
             ...site.pages.filter((p) => p.published).map(pagePath),

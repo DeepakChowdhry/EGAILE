@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     '/services',
     '/industries',
+    '/case-studies/automotive-packaging',
     '/contact',
     ...site.pages.filter((p) => p.published).map(pagePath),
   ].map((url) => ({ url: 'https://www.egaile.com' + url }));

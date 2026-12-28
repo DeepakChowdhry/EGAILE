@@ -7,6 +7,10 @@ import { BrandLogo } from './BrandLogo';
 export function Header({ site }: { site: SiteContent }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const study = '/case-studies/automotive-packaging';
+  const menu = site.menu.some((item) => item.href === study)
+    ? site.menu
+    : [...site.menu, { label: 'Case study', href: study }];
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -14,7 +18,7 @@ export function Header({ site }: { site: SiteContent }) {
           <BrandLogo />
         </Link>
         <nav aria-label="Main navigation" className="main-nav">
-          {site.menu.map((item, i) => (
+          {menu.map((item, i) => (
             <Link
               key={i}
               href={item.href}
@@ -39,7 +43,7 @@ export function Header({ site }: { site: SiteContent }) {
         </button>
       </div>
       <nav id="mobile-nav" className="mobile-nav" hidden={!open} aria-label="Mobile navigation">
-        {site.menu.map((item, i) => (
+        {menu.map((item, i) => (
           <Link key={i} href={item.href} onClick={() => setOpen(false)}>
             {item.label} ↗
           </Link>
