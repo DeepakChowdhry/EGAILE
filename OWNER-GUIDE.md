@@ -61,6 +61,7 @@ Ordinary content changes should be possible here without coding. New payment pro
 Sign in with your owner account at [Admin → Analytics](https://www.egaile.com/admin?tab=analytics). Select Today, 7 days or 30 days. Each period includes today in India. Refresh to load new counts. Daily counts shows exact totals behind the chart.
 
 - Estimated visitors count browsers that permitted analytics. A returning browser is counted once per period. Different devices, privacy settings and clearing browser storage affect the estimate.
+- Visitor locations shows estimated visitors and percentage shares by country and city. Use the country filter to narrow the city list. Counts use the first visit in the selected period. Region codes distinguish cities with the same name. Network routing and VPNs can affect accuracy. Unknown includes older visits and locations that the hosting provider could not resolve.
 - Browser requests count public page loads including reloads. A page already loaded by the app may display without another request. AI referrals are a subset of these loads with a recognised referring domain.
 - AI requests count public pages requested by clients identifying themselves as AI tools. They do not establish that a specific answer cited EGAILE. Search crawlers and unknown clients appear separately.
 - Reports start at deployment. There is no import of historical data. Admin, previews, static files, sitemaps and API requests are excluded. The system skips recognised prefetches and signed-in staff sessions.

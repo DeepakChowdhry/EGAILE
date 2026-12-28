@@ -1,3 +1,4 @@
+import { visitCounters } from '../src/server/visitor-location';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -81,13 +82,14 @@ test('concurrent updates preserve page, agent and visit counts in local storage 
   await Promise.all([
     increment(requestCounts('/', h)),
     increment(requestCounts('/services/workflow-automation', h)),
-    increment([['gaps', '30']]),
+    increment(visitCounters(30, 'US|MO|St. Louis')),
     increment(requestCounts('/', h)),
   ]);
   const rows = await readAudience(today);
   assert.equal(rows.length, 30);
   const { sums, visitors } = report(rows);
   assert.equal(visitors, 1);
+  assert.equal(sums.locations['US|MO|St. Louis'], 1);
   assert.equal(sums.agents.GPTBot, 3);
   assert.equal(sums.ai['/'], 2);
   assert.equal(sums.ai['/services/workflow-automation'], 1);

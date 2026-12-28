@@ -1,4 +1,11 @@
-export const consentKey = 'egaile-analytics-consent-v1';
+export const consentKey = 'egaile-analytics-consent-v2';
+export const previousConsentKey = 'egaile-analytics-consent-v1';
+export function savedChoice(storage: Pick<Storage, 'getItem'>): TrafficChoice | null {
+  const current = storage.getItem(consentKey);
+  if (current !== null) return readTrafficChoice(current);
+  // Preserve prior refusals. Earlier opt-ins did not cover approximate location.
+  return readTrafficChoice(storage.getItem(previousConsentKey)) === 'declined' ? 'declined' : null;
+}
 const lifetime = 180 * 86400000;
 export type TrafficChoice = 'accepted' | 'declined';
 export function readTrafficChoice(value: string | null, now = Date.now()): TrafficChoice | null {
