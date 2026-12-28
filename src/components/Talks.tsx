@@ -16,7 +16,9 @@ import { savedChoice } from '@/lib/traffic-policy';
 import s from './Talks.module.css';
 
 type FormKind = 'private' | 'seat' | 'topic';
-type Popup = { kind: FormKind; talk?: Talk } | { kind: 'video'; url: string; title: string };
+type Popup =
+  | { kind: FormKind; talk?: Talk }
+  | { kind: 'video'; channel: 'preview' | 'live' | 'replay'; url: string; title: string };
 const pictures = [
   '/images/services/process-gap-assessment-800.webp',
   '/images/services/workflow-automation-800.webp',
@@ -105,6 +107,7 @@ function Booking({
         encodeURIComponent(headings[kind]) +
         '&body=' +
         encodeURIComponent(content);
+      measure(kind + '_email_draft');
       setDraft(href);
       window.location.assign(href);
       return;
@@ -325,7 +328,7 @@ export default function Talks({
   function open(p: Popup) {
     setPopup(p);
     dialog.current?.showModal();
-    if (!preview) measure(p.kind === 'video' ? 'video' : p.kind);
+    if (!preview) measure(p.kind === 'video' ? p.channel : p.kind);
   }
   const ordered = [...talks].sort((a, b) => start(a) - start(b));
   const [featured, ...upcoming] = ordered.filter(
@@ -353,7 +356,7 @@ export default function Talks({
       return t.stream ? (
         <button
           className="button primary"
-          onClick={() => open({ kind: 'video', url: t.stream, title: t.title })}
+          onClick={() => open({ kind: 'video', channel: 'live', url: t.stream, title: t.title })}
         >
           Join live talk <span aria-hidden="true">→</span>
         </button>
@@ -400,7 +403,14 @@ export default function Talks({
           {featured?.teaser && !live && (
             <button
               className={s.watch}
-              onClick={() => open({ kind: 'video', url: featured.teaser, title: featured.title })}
+              onClick={() =>
+                open({
+                  kind: 'video',
+                  channel: 'preview',
+                  url: featured.teaser,
+                  title: featured.title,
+                })
+              }
             >
               <Play />
               Watch preview
@@ -485,7 +495,9 @@ export default function Talks({
                   {t.teaser && (
                     <button
                       className={s.link}
-                      onClick={() => open({ kind: 'video', url: t.teaser, title: t.title })}
+                      onClick={() =>
+                        open({ kind: 'video', channel: 'preview', url: t.teaser, title: t.title })
+                      }
                     >
                       Watch preview ↗
                     </button>
@@ -550,7 +562,9 @@ export default function Talks({
                   <button
                     className={s.poster}
                     aria-label={'Watch replay of ' + t.title}
-                    onClick={() => open({ kind: 'video', url: t.replay, title: t.title })}
+                    onClick={() =>
+                      open({ kind: 'video', channel: 'replay', url: t.replay, title: t.title })
+                    }
                   >
                     <img
                       width={800}
