@@ -1,5 +1,5 @@
 import { getVercelOidcToken } from '@vercel/oidc';
-import { Queue, QueueClient } from '@vercel/queue';
+import { QueueClient } from '@vercel/queue';
 import { createHash, randomUUID } from 'node:crypto';
 import { supportEmail } from '../lib/enquiry-options';
 import { start, talkDate, talkTime, type Guest, type Session, type TalkInput } from '../lib/talks';
@@ -92,9 +92,9 @@ export async function sendMail(message: Message) {
 export async function mailQueue() {
   const token = await getVercelOidcToken();
   const region = 'bom1';
-  return process.env.VERCEL_DEPLOYMENT_ID
-    ? new Queue({ region, token })
-    : new QueueClient({ region, token, deploymentId: null });
+  // Use the established deployment-scoped API. This project does not support
+  // the new environment-level Vqs-Routing header.
+  return new QueueClient({ region, token, deploymentId: process.env.VERCEL_DEPLOYMENT_ID || null });
 }
 export function queueProblem(error: unknown) {
   const name = error instanceof Error ? error.name : '';

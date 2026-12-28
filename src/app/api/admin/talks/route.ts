@@ -67,7 +67,7 @@ export async function POST(req: Request) {
         try {
           await (await readStore()).set('talkSettings', 'mailProbe', { probe });
           stage = 'Starting the queue';
-          await schedule({ probe });
+          await schedule({ probe }, 5);
         } catch (e) {
           return result({ message: stage + ' failed. ' + queueProblem(e) + '.' }, 503);
         }
