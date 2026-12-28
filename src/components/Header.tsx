@@ -8,9 +8,12 @@ export function Header({ site }: { site: SiteContent }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const study = '/case-studies/automotive-packaging';
-  const menu = site.menu.some((item) => item.href === study)
+  const existing = site.menu.some((item) => item.href === study)
     ? site.menu
     : [...site.menu, { label: 'Case study', href: study }];
+  const menu = existing.some((item) => item.href === '/expert-talks')
+    ? existing
+    : [...existing, { label: 'Expert talks', href: '/expert-talks' }];
   return (
     <header className="site-header">
       <div className="container header-inner">

@@ -48,6 +48,7 @@ export function Shell({
             '/about',
             '/contact',
             '/insights',
+            '/expert-talks',
             '/case-studies/automotive-packaging',
             '/privacy',
             '/cookies',
@@ -83,6 +84,7 @@ export function Footer({ site }: { site: SiteContent }) {
       <div className="container footer-bottom">
         <span>India</span>
         <div>
+          <Link href="/expert-talks">Expert talks</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/cookies">Cookies</Link>
           <Link href="/admin/login">Admin login ↗</Link>

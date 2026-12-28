@@ -2,6 +2,7 @@ export const roles = ['owner', 'editor', 'publisher', 'operator'] as const;
 export type Role = (typeof roles)[number];
 export type Permission =
   | 'analytics.read'
+  | 'talks.manage'
   | 'documents.manage'
   | 'content.read'
   | 'content.write'
@@ -16,6 +17,7 @@ export type Principal = { uid: string; email: string; roles: Role[] };
 const grants: Record<Role, Permission[]> = {
   owner: [
     'analytics.read',
+    'talks.manage',
     'documents.manage',
     'content.read',
     'content.write',

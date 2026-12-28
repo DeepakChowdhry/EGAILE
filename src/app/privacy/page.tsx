@@ -29,6 +29,19 @@ export default async function Page() {
             Authorised team members can review enquiries for follow-up. The owner can export and
             delete them.
           </p>
+          <h2>Expert talks</h2>
+          <p>
+            When you reserve a seat with EGAILE, we store your name, email, optional company, chosen
+            session and registration status. Owners use these details for invitations, schedule
+            changes and attendance. A short-lived counter limits repeat submissions. Please keep
+            confidential information out of requests. To cancel or request deletion, email{' '}
+            <a href="mailto:Support@egaile.com">Support@egaile.com</a>.
+          </p>
+          <p>
+            Some talks use an external registration provider. Its privacy terms apply on its
+            website. YouTube videos load only when you choose to play them. Private talk requests
+            may open your email app for you to review and send.
+          </p>
           <h2>Public page requests</h2>
           <p>
             We count requests by day, page and browser or crawler category. We also count referrals

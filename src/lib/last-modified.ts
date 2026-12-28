@@ -7,6 +7,7 @@ export function snapshots(site: SiteContent) {
   const common = [site.menu, site.tagline, site.contactEmail];
   const values: Record<string, unknown> = {
     '/': [site.sections, site.hero, site.seo, byType('service')],
+    '/expert-talks': true,
     '/services': byType('service'),
     '/industries': byType('industry'),
     '/contact': [site.contactNote, byType('service'), byType('industry')],

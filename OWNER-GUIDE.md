@@ -78,3 +78,15 @@ Sign in as an owner and open [Documents](https://www.egaile.com/admin?tab=docume
 4. Use **Preview PDF** to check the details. **Download PDF** saves a file for sharing. **Email PDF** lets you edit the recipient, subject and message. Download the attached-PDF email draft (.eml) for a compatible mail app or use **Send email** if the site's Resend integration is configured. Direct sending requires confirmation.
 
 PDF previews, downloads and email drafts are generated in the browser. Saving and direct sending are separate actions. None publishes a document on the website. The tool does not verify GST registrations, file returns or register e-invoices.
+
+## Expert talks
+
+1. Sign in as the owner at [Expert talks](https://www.egaile.com/admin?tab=talks) and choose **+ New session**. Add the topic, description, start date and time in India, speaker and expertise. Every session lasts 30 minutes.
+2. Use an approved JPG, PNG or WebP speaker portrait up to 8 MB. The upload is cropped to a square. Initials appear when no photo is supplied. Add an optional bio and YouTube preview.
+3. Choose **Save draft**, check the preview and publish when ready. The earliest upcoming session is featured automatically. **Unpublish** hides a session and its portrait but retains registrations.
+4. Leave the host registration URL blank to collect reservations in EGAILE. Visitors get an on-screen confirmation and a calendar file. For external registration, paste the provider's public signup page. Manage those bookings with the provider. Never paste a private meeting link in a public field.
+5. For a private meeting, add the joining URL to **Private meeting link**. Under **Manage registrations**, prepare each invitation, send it from your email app and mark the guest Invited. EGAILE does not send invitations automatically. For an open broadcast, use YouTube Live instead. The live action appears at the start time.
+6. Close bookings, add or filter guests, update attendance and export the current list as CSV. Keep registration data private. Remove guest records when no longer needed. Unpublish and remove registrations before deleting a session. The current limits are 200 stored sessions and 1,000 guest records per session.
+7. Add a YouTube recording and save the live update. The replay is shown after the session ends. For a past talk, enter its original date and time.
+
+Private discussion requests and topic suggestions use the same enquiry channel as the rest of the website. In email mode visitors must send the draft from their mail app. These requests do not reserve seats.

@@ -2,6 +2,10 @@
 
 > EGAILE is an IT and AI process consultancy for small and medium-sized businesses in India and software delivery teams. Start with one workflow, understand the problem and test a practical change.
 
+## Expert talks
+
+- [30-minute industrial talks](https://www.egaile.com/expert-talks) — Browse live sessions, request a private discussion or watch available recordings.
+
 ## Who we help
 
 - [Indian SMEs](https://www.egaile.com/industries/smes) — Teams improving manual processes and connecting existing tools.
