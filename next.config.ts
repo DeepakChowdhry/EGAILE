@@ -8,6 +8,7 @@ const config: NextConfig = {
     '@google-cloud/storage',
     'google-auth-library',
     '@vercel/oidc',
+    '@vercel/queue',
   ],
   outputFileTracingIncludes: {
     '/api/admin/documents': ['./public/brand/egaile-mark.png'],

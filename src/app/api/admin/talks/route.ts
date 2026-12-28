@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mailEnabled, requestMail, schedule } from '@/server/talk-mail';
+import { mailEnabled, requestMail, schedule, queueProblem } from '@/server/talk-mail';
 import { readStore } from '@/server/db';
 import { z } from 'zod';
 import { checkOrigin, readJson, requirePermission, safeError } from '@/server/auth';
@@ -63,8 +63,14 @@ export async function POST(req: Request) {
       case 'checkQueue': {
         if (process.env.VERCEL_ENV !== 'production') throw new Error('FORBIDDEN');
         const probe = randomUUID();
-        await (await readStore()).set('talkSettings', 'mailProbe', { probe });
-        await schedule({ probe });
+        let stage = 'Saving the queue check';
+        try {
+          await (await readStore()).set('talkSettings', 'mailProbe', { probe });
+          stage = 'Starting the queue';
+          await schedule({ probe });
+        } catch (e) {
+          return result({ message: stage + ' failed. ' + queueProblem(e) + '.' }, 503);
+        }
         break;
       }
       case 'retryMail': {
