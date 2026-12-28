@@ -2,7 +2,6 @@ import { redirect, notFound } from 'next/navigation';
 import { currentUser } from '@/server/auth';
 import { can } from '@/lib/permissions';
 import { readContent } from '@/server/content-repository';
-import { pagePath } from '@/lib/content';
 import { Home, PageDetail } from '@/components/Site';
 import { PreviewWorkbench } from '@/components/PreviewWorkbench';
 export const dynamic = 'force-dynamic';
@@ -21,12 +20,7 @@ export default async function Page({
   if (page) {
     const record = site.pages.find((p) => p.id === page);
     if (!record) notFound();
-    return (
-      <>
-        <div className="preview-banner">Private page preview · {pagePath(record)}</div>
-        <PageDetail site={site} page={record} />
-      </>
-    );
+    return <PageDetail site={site} page={record} preview />;
   }
   return <Home site={site} preview />;
 }

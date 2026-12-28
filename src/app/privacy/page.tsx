@@ -9,11 +9,10 @@ export default async function Page() {
     <Shell site={site} path="/privacy">
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">LOCAL EVALUATION / VERSION website-preview-v1</p>
+          <p className="eyebrow">EGAILE / YOUR INFORMATION</p>
           <h1>Privacy information.</h1>
           <p className="page-summary">
-            This development edition is for testing on the owner’s computer. It is not a final
-            public privacy policy.
+            How EGAILE handles enquiries and measures visits to public pages.
           </p>
         </div>
       </section>
@@ -23,30 +22,32 @@ export default async function Page() {
           <p>
             The form records the name, email, organisation, message, optional country, service,
             industry and process area, acknowledgement version and source page in the application’s
-            configured private database (local SQLite during development, Firestore when connected).
-            Use test information during evaluation.
+            private database.
           </p>
           <h2>Access and purpose</h2>
           <p>
-            The signed-in owner can review, export and delete enquiries through the dashboard. If an
-            email provider is configured later, enquiry information is sent to the owner’s selected
-            business inbox for follow-up.
+            Authorised team members can review enquiries for follow-up. The owner can export and
+            delete them.
           </p>
-          <h2>Cookies and tracking</h2>
+          <h2>Public page requests</h2>
           <p>
-            Local development does not send visitor analytics. When enabled on the public EGAILE
-            domain, optional Google Analytics measures approved public page visits only after you
-            choose Allow analytics. Declining does not affect browsing. Cookie preferences let you
-            withdraw permission; your preference is stored in this browser for up to 180 days. Query
-            strings and form contents are excluded from measurement. Analytics is not a count of
-            every request or bot. The admin dashboard uses an essential HTTP-only session cookie,
-            which expires after eight hours. Draft previews require that session.
+            We count requests by day, page and browser or crawler category. We also count referrals
+            from recognised AI services. These totals contain no IP addresses, individual
+            identifiers, full referrers, search terms, browser strings or form details. They are
+            separate from optional visitor measurement.
           </p>
-          <h2>Before public launch</h2>
+          <h2>Visitor preferences</h2>
           <p>
-            The actual business identity, request contact, provider arrangements, retention,
-            processing locations and applicable notice must be confirmed. This local notice must be
-            replaced before collecting public enquiries.
+            If you allow analytics, this browser remembers the day you last visited. Once per day it
+            sends the number of days since your last visit, capped at 30, so we can estimate the
+            number of different browsers. A first visit is grouped with visits after 30 days. When
+            enabled, Google Analytics also measures public page views with your permission. You can
+            decline without affecting browsing. Choosing Decline analytics in Cookie preferences
+            removes the visit day. Your choice is used for up to 180 days.
+          </p>
+          <p>
+            The private dashboard uses a separate sign-in cookie that expires after eight hours. For
+            questions, email <a href="mailto:Support@egaile.com">Support@egaile.com</a>.
           </p>
         </div>
       </section>

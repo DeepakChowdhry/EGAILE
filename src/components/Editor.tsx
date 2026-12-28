@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AudiencePanel } from './AudiencePanel';
 import { Members } from './Members';
 import { BrandLogo } from './BrandLogo';
 import type { Permission } from '@/lib/permissions';
@@ -20,7 +21,15 @@ type Lead = {
   body: Record<string, string>;
 };
 type Tab =
-  'overview' | 'hero' | 'sections' | 'pages' | 'settings' | 'enquiries' | 'history' | 'members';
+  | 'overview'
+  | 'analytics'
+  | 'hero'
+  | 'sections'
+  | 'pages'
+  | 'settings'
+  | 'enquiries'
+  | 'history'
+  | 'members';
 function Field({
   label,
   value,
@@ -51,6 +60,7 @@ function Field({
 export function Editor({
   initial,
   initialVersion,
+  analytics,
   initialHistory,
   initialLeads,
   capabilities,
@@ -59,6 +69,7 @@ export function Editor({
 }: {
   initial: SiteContent;
   initialVersion: number;
+  analytics: boolean;
   initialHistory: HistoryRow[];
   initialLeads: unknown[];
   capabilities: Permission[];
@@ -67,7 +78,7 @@ export function Editor({
 }) {
   const [site, setSite] = useState(initial),
     [version, setVersion] = useState(initialVersion),
-    [tab, setTab] = useState<Tab>('overview'),
+    [tab, setTab] = useState<Tab>(analytics ? 'analytics' : 'overview'),
     [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(''),
@@ -300,6 +311,7 @@ export function Editor({
     icon: string;
   }[] = [
     { id: 'overview', label: 'Overview', icon: '◈' },
+    { id: 'analytics', label: 'Analytics', icon: '▥' },
     { id: 'hero', label: 'Landing hero', icon: '◉' },
     { id: 'sections', label: 'Homepage sections', icon: '▤' },
     { id: 'pages', label: 'Pages & services', icon: '▧' },
@@ -310,9 +322,10 @@ export function Editor({
   ].filter(
     (n) =>
       n.id === 'overview' ||
+      (n.id === 'analytics' && allowed('analytics.read')) ||
       (n.id === 'enquiries' && allowed('leads.read')) ||
       (n.id === 'members' && allowed('members.manage')) ||
-      (!['enquiries', 'members'].includes(n.id) && allowed('content.read')),
+      (!['enquiries', 'members', 'analytics'].includes(n.id) && allowed('content.read')),
   ) as { id: Tab; label: string; icon: string }[];
   return (
     <div className="workspace">
@@ -396,6 +409,7 @@ export function Editor({
             <p>
               {
                 {
+                  analytics: 'See who visits your public pages and which AI tools request them.',
                   overview:
                     'Your content. Your decisions. A simple place to keep everything moving.',
                   hero: 'Make a strong first impression. Change the words, artwork and motion without editing code.',
@@ -421,6 +435,7 @@ export function Editor({
               {notice}
             </div>
           )}
+          {tab === 'analytics' && allowed('analytics.read') && <AudiencePanel local={local} />}
           {tab === 'overview' && (
             <>
               <div className="overview-grid">

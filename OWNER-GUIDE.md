@@ -55,3 +55,14 @@ The local workspace has one development owner. It does not simulate real Firebas
 Record what you tried, the approximate time, the page and any safe error or receipt reference. Do not paste passwords, tokens, private client messages or service-account files into a support conversation. The repository and operating guide let a maintainer diagnose and change the system; automatic support or monitoring is not enabled by this guide.
 
 Ordinary content changes should be possible here without coding. New payment providers, API connections, database/security changes and new page components need technical development and verification.
+
+## Website analytics
+
+Sign in with your owner account at [Admin → Analytics](https://www.egaile.com/admin?tab=analytics). Select Today, 7 days or 30 days. Each period includes today in India. Refresh to load new counts. Daily counts shows exact totals behind the chart.
+
+- Estimated visitors count browsers that permitted analytics. A returning browser is counted once per period. Different devices, privacy settings and clearing browser storage affect the estimate.
+- Browser requests count public page loads including reloads. A page already loaded by the app may display without another request. AI referrals are a subset of these loads with a recognised referring domain.
+- AI requests count public pages requested by clients identifying themselves as AI tools. They do not establish that a specific answer cited EGAILE. Search crawlers and unknown clients appear separately.
+- Reports start at deployment. There is no import of historical data. Admin, previews, static files, sitemaps and API requests are excluded. The system skips recognised prefetches and signed-in staff sessions.
+
+The dashboard reads private daily totals from the existing database. A public page load normally adds one database write, with an additional write for a consenting browser’s first visit each day. Analytics does not store IP addresses, visitor IDs, query strings, raw user agents or form data. Google Analytics remains independently controlled by its environment settings.

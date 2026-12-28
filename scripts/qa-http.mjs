@@ -153,6 +153,7 @@ for (const p of [
   '/api/admin/enquiries',
   '/api/admin/media',
   '/api/admin/members',
+  '/api/admin/analytics',
 ])
   await check('AUTH-' + p.split('/').at(-1), `Anonymous access denied: ${p}`, async () =>
     assert.equal((await call(p)).status, 401),
