@@ -9,12 +9,19 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Website workspace', robots: { index: false, follow: false } };
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const user = await currentUser();
-  const analytics = (await searchParams).tab === 'analytics';
-  if (!user) redirect(analytics ? '/admin/login?tab=analytics' : '/admin/login');
+  const { tab } = await searchParams;
+  const target = tab === 'analytics' || tab === 'documents' ? tab : undefined;
+  if (!user) redirect(target ? '/admin/login?tab=' + target : '/admin/login');
   const { site, version } = await readContent(can(user, 'content.read'));
   return (
     <Editor
-      analytics={can(user, 'analytics.read') && analytics}
+      initialTab={
+        target === 'documents' && can(user, 'documents.manage')
+          ? 'documents'
+          : target === 'analytics' && can(user, 'analytics.read')
+            ? 'analytics'
+            : 'overview'
+      }
       initial={site}
       initialVersion={version}
       initialHistory={can(user, 'content.read') ? await history() : []}

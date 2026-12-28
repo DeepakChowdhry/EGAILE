@@ -2,12 +2,19 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   distDir: process.env.EGAILE_BUILD_DIR || '.next',
   serverExternalPackages: [
+    'pdfmake',
     'firebase-admin',
     '@google-cloud/firestore',
     '@google-cloud/storage',
     'google-auth-library',
     '@vercel/oidc',
   ],
+  outputFileTracingIncludes: {
+    '/api/admin/documents': [
+      './public/brand/egaile-mark.png',
+      './node_modules/pdfmake/fonts/Roboto/*.ttf',
+    ],
+  },
   poweredByHeader: false,
   // Return complete head metadata even to crawlers that do not execute scripts.
   htmlLimitedBots: /.*/,
