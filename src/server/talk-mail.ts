@@ -1,3 +1,5 @@
+import { getVercelOidcToken } from '@vercel/oidc';
+import { Queue, QueueClient } from '@vercel/queue';
 import { createHash, randomUUID } from 'node:crypto';
 import { supportEmail } from '../lib/enquiry-options';
 import { start, talkDate, talkTime, type Guest, type Session, type TalkInput } from '../lib/talks';
@@ -86,12 +88,35 @@ export async function sendMail(message: Message) {
   });
   if (!response.ok) throw new Error('MAIL_PROVIDER_' + response.status);
 }
+// Resolve the publisher identity during a request, never at build time.
+export async function mailQueue() {
+  const token = await getVercelOidcToken();
+  const region = 'bom1';
+  return process.env.VERCEL_DEPLOYMENT_ID
+    ? new Queue({ region, token })
+    : new QueueClient({ region, token, deploymentId: null });
+}
+export function queueProblem(error: unknown) {
+  const name = error instanceof Error ? error.name : '';
+  const text = error instanceof Error ? error.message : '';
+  const code = error instanceof Error && error.cause instanceof Error ? error.cause.name : '';
+  if (/oidc|token/i.test(text)) return 'Vercel identity unavailable';
+  if (/deployment ID/i.test(text)) return 'Deployment ID unavailable';
+  if (/consumer|trigger/i.test(text + name)) return 'Consumer discovery failed';
+  if (/routing/i.test(text + name)) return 'Queue routing unavailable';
+  if (/network|fetch failed/i.test(text)) return 'Queue connection failed';
+  if (/permission|PERMISSION_DENIED/i.test(text)) return 'Access denied';
+  if (/module|import/i.test(text)) return 'Queue package unavailable';
+  if (/retention|delay|ttl/i.test(text)) return 'Queue timing rejected';
+  if (/region/i.test(text)) return 'Unsupported region';
+  const status = text.match(/\b[45]\d\d\b/)?.[0] || '';
+  const safe = [name, code].filter((v) => /^[A-Z][a-zA-Z]{1,34}Error$/.test(v)).join(' ');
+  return (safe + ' ' + status).trim() || 'Service unavailable';
+}
 export async function schedule(job: MailJob, delaySeconds = 0, dedup?: string) {
-  const { Queue } = await import('@vercel/queue');
-  const queue = new Queue({ region: 'bom1' });
+  const queue = await mailQueue();
   await queue.send(mailTopic, job, {
-    delaySeconds,
-    retentionSeconds: 7 * 86400,
+    ...(delaySeconds ? { delaySeconds, retentionSeconds: 7 * 86400 } : {}),
     idempotencyKey: dedup,
   });
 }
@@ -101,11 +126,11 @@ export async function requestMail(job: MailJob) {
     try {
       await schedule(job);
       return true;
-    } catch {
+    } catch (e) {
+      if (attempt === 2) console.error('Expert talk queue', queueProblem(e));
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
     }
   }
-  console.error('Expert talk email could not be queued');
   if ('id' in job)
     await transaction(async (db) => {
       const g = await db.get<Guest>('talkGuests', job.id);
@@ -201,8 +226,7 @@ export async function processSession(job: { session: string; version: number }, 
   const t = await db.get<Session>('talkSessions', job.session);
   if (!t || !t.published || t.hostRegistration || start(t) <= Date.now()) return;
   const guests = await db.find<Guest>('talkGuests', 'session', '==', job.session, 1000);
-  const { Queue } = await import('@vercel/queue');
-  const queue = new Queue({ region: 'bom1' });
+  const queue = await mailQueue();
   for (let i = 0; i < guests.length; i += 100) {
     const jobs = guests
       .slice(i, i + 100)
