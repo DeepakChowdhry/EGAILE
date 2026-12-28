@@ -5,6 +5,10 @@ import { supportEmail } from './enquiry-options';
 export const origin = 'https://www.egaile.com';
 export const study = '/case-studies/automotive-packaging';
 export const fixed = {
+  '/expert-talks': [
+    '30-Minute Industrial Expert Talks for Indian SMEs',
+    'Join a 30-minute industrial talk, explore factory quality, production and logistics, or request a private discussion with an EGAILE expert.',
+  ],
   '/services': [
     'IT & AI Consulting Services for Indian SMEs',
     'Explore process assessment, AI readiness, workflow automation, software delivery, systems integration and implementation support.',

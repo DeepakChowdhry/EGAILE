@@ -131,6 +131,7 @@ await check('SEO', 'Canonical sitemap, crawler policy and machine-readable summa
   assert.match(xml, /<lastmod>\d{4}-\d{2}-\d{2}/);
   assert.match(xml, /<loc>https:\/\/www.egaile.com\/services<\/loc>/);
   assert.doesNotMatch(xml, /\/(admin|preview|solutions|cookies|api)(\/|<)/);
+  assert.ok(xml.includes('<loc>https://www.egaile.com/expert-talks</loc>'));
   const rules = await (await call('/robots.txt')).text();
   for (const agent of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot'])
     assert.ok(
@@ -155,6 +156,7 @@ for (const p of [
   '/api/admin/members',
   '/api/admin/analytics',
   '/api/admin/documents',
+  '/api/admin/talks',
 ])
   await check('AUTH-' + p.split('/').at(-1), `Anonymous access denied: ${p}`, async () =>
     assert.equal((await call(p)).status, 401),

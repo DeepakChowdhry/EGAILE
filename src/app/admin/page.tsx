@@ -10,17 +10,19 @@ export const metadata = { title: 'Website workspace', robots: { index: false, fo
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const user = await currentUser();
   const { tab } = await searchParams;
-  const target = tab === 'analytics' || tab === 'documents' ? tab : undefined;
+  const target = tab === 'talks' || tab === 'analytics' || tab === 'documents' ? tab : undefined;
   if (!user) redirect(target ? '/admin/login?tab=' + target : '/admin/login');
   const { site, version } = await readContent(can(user, 'content.read'));
   return (
     <Editor
       initialTab={
-        target === 'documents' && can(user, 'documents.manage')
-          ? 'documents'
-          : target === 'analytics' && can(user, 'analytics.read')
-            ? 'analytics'
-            : 'overview'
+        target === 'talks' && can(user, 'talks.manage')
+          ? 'talks'
+          : target === 'documents' && can(user, 'documents.manage')
+            ? 'documents'
+            : target === 'analytics' && can(user, 'analytics.read')
+              ? 'analytics'
+              : 'overview'
       }
       initial={site}
       initialVersion={version}

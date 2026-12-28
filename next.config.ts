@@ -36,7 +36,7 @@ const config: NextConfig = {
       (analytics
         ? 'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com '
         : '') +
-      "; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+      "; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
     return [
       {
         source: '/(.*)',

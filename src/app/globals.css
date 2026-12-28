@@ -3112,3 +3112,33 @@ h3 {
 .support-email svg {
   flex-shrink: 0;
 }
+
+/* Leave room for the Expert talks link in the shared navigation. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .header-inner {
+    gap: 14px;
+    padding: 0 24px;
+  }
+  .main-nav {
+    gap: 15px;
+  }
+  .main-nav a,
+  .header-contact {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .header-contact {
+    gap: 6px;
+    padding-left: 12px;
+  }
+  .header-inner .brand-logo__tagline {
+    display: none;
+  }
+  .header-inner .brand-logo__word {
+    font-size: 23px;
+    letter-spacing: 2px;
+  }
+  .header-inner .brand-logo__mark {
+    width: 36px;
+  }
+}

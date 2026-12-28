@@ -8,6 +8,7 @@ import { Members } from './Members';
 import { BrandLogo } from './BrandLogo';
 import type { Permission } from '@/lib/permissions';
 import { pagePath, type SiteContent, type ContentPage, type Section } from '@/lib/content';
+const TalksPanel = dynamic(() => import('./TalksPanel'));
 const DocumentsPanel = dynamic(() => import('./DocumentsPanel'));
 type HistoryRow = {
   id: unknown;
@@ -26,6 +27,7 @@ type Tab =
   | 'overview'
   | 'analytics'
   | 'documents'
+  | 'talks'
   | 'hero'
   | 'sections'
   | 'pages'
@@ -72,7 +74,7 @@ export function Editor({
 }: {
   initial: SiteContent;
   initialVersion: number;
-  initialTab: 'overview' | 'analytics' | 'documents';
+  initialTab: 'overview' | 'analytics' | 'documents' | 'talks';
   initialHistory: HistoryRow[];
   initialLeads: unknown[];
   capabilities: Permission[];
@@ -105,7 +107,7 @@ export function Editor({
     return () => removeEventListener('beforeunload', warn);
   }, [dirty, documentDirty]);
   async function signout() {
-    if (documentDirty && !confirm('Discard unsaved document changes and sign out?')) return;
+    if (documentDirty && !confirm('Discard unsaved changes and sign out?')) return;
     await fetch('/api/owner', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -317,6 +319,7 @@ export function Editor({
   }[] = [
     { id: 'overview', label: 'Overview', icon: '◈' },
     { id: 'analytics', label: 'Analytics', icon: '▥' },
+    { id: 'talks', label: 'Expert talks', icon: '▷' },
     { id: 'documents', label: 'Documents', icon: '▤' },
     { id: 'hero', label: 'Landing hero', icon: '◉' },
     { id: 'sections', label: 'Homepage sections', icon: '▤' },
@@ -328,11 +331,12 @@ export function Editor({
   ].filter(
     (n) =>
       n.id === 'overview' ||
+      (n.id === 'talks' && allowed('talks.manage')) ||
       (n.id === 'documents' && allowed('documents.manage')) ||
       (n.id === 'analytics' && allowed('analytics.read')) ||
       (n.id === 'enquiries' && allowed('leads.read')) ||
       (n.id === 'members' && allowed('members.manage')) ||
-      (!['enquiries', 'members', 'analytics', 'documents'].includes(n.id) &&
+      (!['enquiries', 'members', 'analytics', 'documents', 'talks'].includes(n.id) &&
         allowed('content.read')),
   ) as { id: Tab; label: string; icon: string }[];
   return (
@@ -348,8 +352,8 @@ export function Editor({
               key={n.id}
               aria-current={tab === n.id ? 'page' : undefined}
               onClick={() => {
-                if (tab === 'documents' && n.id !== tab && documentDirty) {
-                  if (!confirm('Discard unsaved document changes?')) return;
+                if ((tab === 'documents' || tab === 'talks') && n.id !== tab && documentDirty) {
+                  if (!confirm('Discard unsaved changes?')) return;
                   setDocumentDirty(false);
                 }
                 setTab(n.id);
@@ -374,7 +378,7 @@ export function Editor({
         </div>
       </aside>
       <div className="workspace-main">
-        {tab !== 'documents' && (
+        {tab !== 'documents' && tab !== 'talks' && (
           <header className="workspace-toolbar">
             <div>
               <strong>{dirty ? 'Unsaved changes' : 'Content up to date'}</strong>
@@ -411,6 +415,7 @@ export function Editor({
             <p>
               {
                 {
+                  talks: 'Plan 30-minute sessions, publish videos and manage registrations.',
                   documents: 'Create a document, save a private draft or share a PDF.',
                   analytics: 'See who visits your public pages and which AI tools request them.',
                   overview:
@@ -437,6 +442,9 @@ export function Editor({
             <div className="editor-alert success" role="status">
               {notice}
             </div>
+          )}
+          {tab === 'talks' && allowed('talks.manage') && (
+            <TalksPanel dirty={documentDirty} setDirty={setDocumentDirty} signout={signout} />
           )}
           {tab === 'documents' && allowed('documents.manage') && (
             <DocumentsPanel dirty={documentDirty} setDirty={setDocumentDirty} signout={signout} />

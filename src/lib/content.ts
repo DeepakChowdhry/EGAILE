@@ -119,6 +119,7 @@ export const siteSchema = z
       'who-we-help',
       'case-study',
       'industries',
+      'expert-talks',
       'insights',
       'preview',
       'media',
