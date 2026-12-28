@@ -192,3 +192,103 @@
     font-size: 11px;
   }
 }
+
+.locations > p {
+  color: #485d70;
+  line-height: 1.55;
+}
+.locations > p:last-child {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+.locationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.locationGrid h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.locationGrid > div > h3,
+.cityFilter {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  margin-bottom: 10px;
+}
+.cityFilter {
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.cityFilter select {
+  background: #fff;
+  border: 1px solid #bacbd7;
+  font: inherit;
+  font-size: 13px;
+  color: var(--navy);
+  border-radius: 5px;
+  padding: 7px 10px;
+  max-width: 70%;
+}
+.places > button {
+  margin-top: 12px;
+}
+.places table {
+  border-spacing: 0;
+  width: 100%;
+  text-align: right;
+  font-size: 14px;
+}
+.places :is(th, td) {
+  border-bottom: 1px solid #e1e8ee;
+  padding: 12px 9px;
+  vertical-align: middle;
+}
+.places thead th {
+  background: #f3f7fa;
+  font-size: 12px;
+  color: #485d70;
+  font-weight: 600;
+}
+.places th:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.places tbody th {
+  font-weight: 500;
+}
+.places small {
+  display: block;
+  color: #52677a;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.places td:last-child {
+  width: 27%;
+  min-width: 65px;
+  font-size: 13px;
+}
+.places td div {
+  margin-top: 5px;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e1e8ee;
+}
+.places i {
+  display: block;
+  background: #1471c8;
+  height: 100%;
+}
+.locationGrid > div + div .places i {
+  background: #008674;
+}
+@media (max-width: 1050px) {
+  .locationGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}

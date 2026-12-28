@@ -24,9 +24,20 @@ export type Day = {
   agents: Counters;
   referrals: Counters;
   gaps: Counters;
+  locations: Counters;
 };
 export function blank(date: string): Day {
-  return { date, browsers: {}, ai: {}, search: {}, other: {}, agents: {}, referrals: {}, gaps: {} };
+  return {
+    date,
+    browsers: {},
+    ai: {},
+    search: {},
+    other: {},
+    agents: {},
+    referrals: {},
+    gaps: {},
+    locations: {},
+  };
 }
 export function total(counters: Counters) {
   return Object.values(counters).reduce((n, value) => n + value, 0);
@@ -41,6 +52,13 @@ export function report(days: Day[]) {
   let visitors = 0;
   const trend = days.map((day, index) => {
     for (const [gap, count] of Object.entries(day.gaps)) if (Number(gap) > index) visitors += count;
+    // The same visit-gap rule attributes each browser to one location in this period.
+    for (const [key, count] of Object.entries(day.locations ?? {})) {
+      const separator = key.indexOf('|');
+      if (separator < 1 || !(Number(key.slice(0, separator)) > index)) continue;
+      const place = key.slice(separator + 1);
+      sums.locations[place] = (sums.locations[place] ?? 0) + count;
+    }
     for (const field of ['browsers', 'ai', 'search', 'other', 'agents', 'referrals'] as const)
       combine(sums[field], day[field]);
     return {
@@ -50,5 +68,7 @@ export function report(days: Day[]) {
       visitors: total(day.gaps),
     };
   });
+  const missing = visitors - total(sums.locations);
+  if (missing > 0) sums.locations[''] = missing;
   return { sums, visitors, trend };
 }

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { report, total, type Counters, type Day } from '@/lib/audience';
+import { VisitorLocations } from './VisitorLocations';
 import styles from './AudiencePanel.module.css';
 
 const number = (n: number) => n.toLocaleString('en-IN');
@@ -150,6 +151,7 @@ export function AudiencePanel({ local }: { local: boolean }) {
               </table>
             </details>
           </section>
+          <VisitorLocations key={period} places={sums.locations} />
           <div className={styles.grid}>
             <Ranking title="AI agents" rows={sums.agents} empty="No recognised AI agents yet." />
             <Ranking

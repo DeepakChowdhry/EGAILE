@@ -40,10 +40,13 @@ export default async function Page() {
           <p>
             If you allow analytics, this browser remembers the day you last visited. Once per day it
             sends the number of days since your last visit, capped at 30, so we can estimate the
-            number of different browsers. A first visit is grouped with visits after 30 days. When
-            enabled, Google Analytics also measures public page views with your permission. You can
-            decline without affecting browsing. Choosing Decline analytics in Cookie preferences
-            removes the visit day. Your choice is used for up to 180 days.
+            number of different browsers. A first visit is grouped with visits after 30 days. With
+            your permission, we also count visitors by approximate country and city. Our hosting
+            provider, Vercel, estimates the location from your network address. The report stores
+            group totals, without your IP address, GPS coordinates or a visitor ID. When enabled,
+            Google Analytics also measures public page views with your permission. You can decline
+            without affecting browsing. Choosing Decline analytics in Cookie preferences removes the
+            visit day. Your choice is used for up to 180 days.
           </p>
           <p>
             The private dashboard uses a separate sign-in cookie that expires after eight hours. For

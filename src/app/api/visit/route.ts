@@ -1,5 +1,6 @@
 import { readJson, safeError } from '@/server/auth';
 import { enabled, increment, classify } from '@/server/audience';
+import { visitCounters, visitorLocation } from '@/server/visitor-location';
 
 export async function POST(req: Request) {
   try {
@@ -15,7 +16,12 @@ export async function POST(req: Request) {
     const gap = await readJson(req, 8);
     if (typeof gap !== 'number' || !Number.isInteger(gap) || gap < 1 || gap > 30)
       throw new Error('INVALID_BODY');
-    await increment([['gaps', String(gap)]]);
+    // Older clients opted into visitor counts only.
+    const location =
+      process.env.VERCEL === '1' && req.headers.get('x-egaile-location') === '1'
+        ? visitorLocation(req.headers)
+        : '';
+    await increment(visitCounters(gap, location));
     return new Response(null, { status: 204 });
   } catch (error) {
     return safeError(error);

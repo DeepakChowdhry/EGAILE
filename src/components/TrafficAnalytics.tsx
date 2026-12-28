@@ -4,6 +4,8 @@ import { dayNumber, visitGap, visitKey } from '@/lib/audience';
 import { usePathname } from 'next/navigation';
 import {
   consentKey,
+  previousConsentKey,
+  savedChoice,
   readTrafficChoice,
   trafficAllowed,
   publicTrafficPath,
@@ -22,7 +24,7 @@ async function countVisit() {
       if (!gap) return;
       const response = await fetch('/api/visit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Egaile-Location': '1' },
         body: JSON.stringify(gap),
         keepalive: true,
         referrerPolicy: 'no-referrer',
@@ -67,7 +69,7 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
     if (allowed) {
       let saved: TrafficChoice | null = null;
       try {
-        saved = readTrafficChoice(localStorage.getItem(consentKey));
+        saved = savedChoice(localStorage);
       } catch {
         /* optional storage */
       }
@@ -138,6 +140,7 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
     try {
       if (next === 'declined') localStorage.removeItem(visitKey);
       localStorage.setItem(consentKey, JSON.stringify({ choice: next, time: Date.now() }));
+      localStorage.removeItem(previousConsentKey);
     } catch {
       /* works for this visit */
     }
@@ -162,7 +165,7 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
         <section className="traffic-panel" aria-label="Visitor analytics preferences">
           <h2>Help us improve EGAILE.</h2>
           <p>
-            May we remember the last day you visited to estimate visitor numbers?
+            May we remember your last visit day and count visitors by approximate country and city?
             {googleEnabled &&
               ' Google Analytics also measures page views with your permission.'}{' '}
             You can decline and keep browsing, or change your choice anytime.
