@@ -5,6 +5,7 @@ import type { ContentPage, SiteContent, Section } from '@/lib/content';
 import { pagePath } from '@/lib/content';
 import { Header } from './Header';
 import { Hero } from './Hero';
+import { RequestCount } from './RequestCount';
 import { TrafficAnalytics } from './TrafficAnalytics';
 import { AboutEgaile } from './AboutEgaile';
 import { TransformationJourney } from './TransformationJourney';
@@ -32,6 +33,7 @@ export function Shell({
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      {!preview && <RequestCount path={path} />}
       {!preview && <SearchSchema json={schemaFor(site, path)} />}
       <Header site={site} />
       <main id="main">{children}</main>
@@ -310,9 +312,17 @@ export function ContentSection({ section: s, site }: { section: Section; site: S
     </section>
   );
 }
-export function PageDetail({ site, page }: { site: SiteContent; page: ContentPage }) {
+export function PageDetail({
+  site,
+  page,
+  preview = false,
+}: {
+  site: SiteContent;
+  page: ContentPage;
+  preview?: boolean;
+}) {
   return (
-    <Shell site={site} path={pagePath(page)}>
+    <Shell site={site} path={pagePath(page)} preview={preview}>
       <section className="page-hero">
         <div className="container">
           <nav aria-label="Breadcrumb" className="breadcrumb">

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { dayNumber, visitGap, visitKey } from '@/lib/audience';
 import { usePathname } from 'next/navigation';
 import {
   consentKey,
@@ -9,6 +10,32 @@ import {
   type TrafficChoice,
 } from '@/lib/traffic-policy';
 type TagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+const googleEnabled =
+  process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === 'true' &&
+  /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '');
+async function countVisit() {
+  const count = async () => {
+    try {
+      if (readTrafficChoice(localStorage.getItem(consentKey)) !== 'accepted') return;
+      const today = dayNumber();
+      const gap = visitGap(localStorage.getItem(visitKey), today);
+      if (!gap) return;
+      const response = await fetch('/api/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(gap),
+        keepalive: true,
+        referrerPolicy: 'no-referrer',
+      });
+      if (response.ok && readTrafficChoice(localStorage.getItem(consentKey)) === 'accepted')
+        localStorage.setItem(visitKey, String(today));
+    } catch {
+      /* Storage and measurement are optional. */
+    }
+  };
+  if (navigator.locks) await navigator.locks.request(visitKey, count).catch(() => {});
+  else await count();
+}
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '';
 function disable() {
   (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = true;
@@ -34,11 +61,8 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
   const initialised = useRef(false);
   useEffect(() => {
     const allowed =
-      trafficAllowed(
-        location.hostname,
-        process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === 'true',
-        process.env.NODE_ENV === 'production',
-      ) && window.top === window.self;
+      trafficAllowed(location.hostname, true, process.env.NODE_ENV === 'production') &&
+      window.top === window.self;
     setEligible(allowed);
     if (allowed) {
       let saved: TrafficChoice | null = null;
@@ -53,10 +77,14 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
     return disable;
   }, []);
   useEffect(() => {
+    if (eligible && choice === 'accepted' && publicTrafficPath(pathname, publicPaths))
+      void countVisit();
+  }, [eligible, choice, pathname, publicPaths]);
+  useEffect(() => {
     if (
       !eligible ||
       choice !== 'accepted' ||
-      !/^G-[A-Z0-9]+$/.test(measurementId) ||
+      !googleEnabled ||
       !publicTrafficPath(pathname, publicPaths)
     ) {
       disable();
@@ -108,6 +136,7 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
   }, [choice, eligible, pathname, publicPaths]);
   function choose(next: TrafficChoice) {
     try {
+      if (next === 'declined') localStorage.removeItem(visitKey);
       localStorage.setItem(consentKey, JSON.stringify({ choice: next, time: Date.now() }));
     } catch {
       /* works for this visit */
@@ -133,8 +162,10 @@ export function TrafficAnalytics({ publicPaths }: { publicPaths: string[] }) {
         <section className="traffic-panel" aria-label="Visitor analytics preferences">
           <h2>Help us improve EGAILE.</h2>
           <p>
-            With your permission, Google Analytics measures page visits and usage. You can browse
-            normally if you decline, and change your choice here anytime.
+            May we remember the last day you visited to estimate visitor numbers?
+            {googleEnabled &&
+              ' Google Analytics also measures page views with your permission.'}{' '}
+            You can decline and keep browsing, or change your choice anytime.
           </p>
           <a href="/privacy">Privacy information</a>
           <div>

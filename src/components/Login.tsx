@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { BrandLogo } from './BrandLogo';
-export function Login({ local }: { local: boolean }) {
+export function Login({ local, analytics }: { local: boolean; analytics: boolean }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -14,7 +14,7 @@ export function Login({ local }: { local: boolean }) {
       body: JSON.stringify({ action: 'login', ...(idToken ? { idToken } : {}) }),
     });
     if (!res.ok) throw new Error('Sign-in could not be completed. Check your EGAILE staff access.');
-    router.push('/admin');
+    router.push(analytics ? '/admin?tab=analytics' : '/admin');
     router.refresh();
   }
   async function login() {

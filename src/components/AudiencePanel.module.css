@@ -1,0 +1,194 @@
+.panel {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.controls,
+.controls > div,
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.controls {
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #485d70;
+}
+.controls > div {
+  gap: 0;
+  background: white;
+  border: 1px solid #dce4e9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.controls > div button {
+  padding: 10px 14px;
+  background: transparent;
+  color: #28415b;
+  border: none;
+  cursor: pointer;
+}
+.controls > div button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+}
+.controls > button {
+  margin-left: auto;
+}
+.metrics,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metrics > div {
+  padding: 20px;
+  background: white;
+  border: 1px solid #dce4e9;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.metrics strong {
+  display: block;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.metrics > div:first-child {
+  background: var(--navy);
+  color: white;
+}
+.metrics small {
+  font-size: 12px;
+  opacity: 0.8;
+  font-weight: 400;
+}
+.grid .ranking,
+.note p:last-child {
+  margin-bottom: 0;
+}
+.rank {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+.rank span:last-child {
+  grid-column: 1/-1;
+  background: #1471c8;
+  height: 4px;
+  border-radius: 6px;
+}
+.ranking:nth-child(1) .rank span:last-child,
+.ranking:nth-child(4) .rank span:last-child {
+  background: #008674;
+}
+.panel h2 {
+  font-size: 19px;
+  margin-bottom: 16px;
+}
+.note p,
+.chart p,
+.ranking p {
+  color: #485d70;
+  line-height: 1.55;
+}
+.legend {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.legend span:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: #1471c8;
+}
+.legend span + span:before {
+  background: #008674;
+}
+.plot {
+  display: flex;
+  height: 144px;
+  margin: 18px 10px 36px;
+  background: repeating-linear-gradient(to top, #e3ebef 0 1px, transparent 1px 25%);
+}
+.plot > div {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+}
+.plot i {
+  background: #1471c8;
+  width: 33%;
+  max-width: 30px;
+  border-radius: 2px 2px 0 0;
+}
+.plot i + i {
+  background: #008674;
+}
+.plot small {
+  position: absolute;
+  top: calc(100% + 5px);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.chart summary {
+  cursor: pointer;
+  color: #155996;
+  font-size: 14px;
+}
+.chart table {
+  font-size: 13px;
+  text-align: right;
+  border-collapse: collapse;
+  width: 100%;
+}
+.chart :is(td, th) {
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.chart :is(td, th):first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+@media (max-width: 1140px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  .metrics > div {
+    padding: 13px;
+  }
+  .controls > div {
+    width: 100%;
+  }
+  .controls > div button {
+    flex: 1;
+  }
+  .plot small {
+    font-size: 9px;
+  }
+  .chart table {
+    font-size: 11px;
+  }
+}
