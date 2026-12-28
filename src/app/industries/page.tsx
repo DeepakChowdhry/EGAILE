@@ -1,11 +1,12 @@
+import { fixedMetadata } from '@/lib/search';
 import { readContent } from '@/server/content-repository';
 import { Shell, ServiceCards, Closing } from '@/components/Site';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Industries' };
+export const metadata = fixedMetadata('/industries');
 export default async function Page() {
   const { site } = await readContent();
   return (
-    <Shell site={site}>
+    <Shell site={site} path="/industries">
       <section className="page-hero">
         <div className="container">
           <p className="eyebrow">INDUSTRY PERSPECTIVES</p>

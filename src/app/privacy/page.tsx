@@ -1,11 +1,12 @@
+import { fixedMetadata } from '@/lib/search';
 import { readContent } from '@/server/content-repository';
 import { Shell } from '@/components/Site';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Privacy information' };
+export const metadata = fixedMetadata('/privacy', false);
 export default async function Page() {
   const { site } = await readContent();
   return (
-    <Shell site={site}>
+    <Shell site={site} path="/privacy">
       <section className="page-hero">
         <div className="container">
           <p className="eyebrow">LOCAL EVALUATION / VERSION website-preview-v1</p>

@@ -10,6 +10,7 @@ export function BrandLogo({
       <img
         className="brand-logo__mark"
         src="/brand/egaile-mark.png"
+        loading={variant === 'footer' ? 'lazy' : 'eager'}
         width={56}
         height={64}
         alt=""

@@ -9,6 +9,16 @@ const config: NextConfig = {
     '@vercel/oidc',
   ],
   poweredByHeader: false,
+  // Return complete head metadata even to crawlers that do not execute scripts.
+  htmlLimitedBots: /.*/,
+  async redirects() {
+    return [
+      { source: '/solutions', destination: '/services', permanent: true },
+      { source: '/who-we-help', destination: '/industries', permanent: true },
+      { source: '/our-approach', destination: '/approach', permanent: true },
+      { source: '/case-study', destination: '/case-studies/automotive-packaging', permanent: true },
+    ];
+  },
   devIndicators: false,
   async headers() {
     // Loading and collection remain gated by consent, production and the public domain.

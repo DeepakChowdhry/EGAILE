@@ -5,11 +5,11 @@ export const metadata: Metadata = {
   title: { default: 'EGAILE | Better processes. Smarter business.', template: '%s | EGAILE' },
   description:
     'IT consultancy for SMEs across industries, improving processes through practical AI, automation and technology.',
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en-IN" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

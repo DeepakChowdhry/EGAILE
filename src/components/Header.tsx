@@ -29,7 +29,11 @@ export function Header({ site }: { site: SiteContent }) {
             </Link>
           ))}
         </nav>
-        <Link className="header-contact" href="/contact">
+        <Link
+          className="header-contact"
+          aria-label="Let’s talk to EGAILE about your business"
+          href="/contact"
+        >
           Let’s talk <span aria-hidden="true">↗</span>
         </Link>
         <button

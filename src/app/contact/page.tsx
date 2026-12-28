@@ -1,10 +1,11 @@
+import { fixedMetadata } from '@/lib/search';
 import { readContent } from '@/server/content-repository';
 import { Shell } from '@/components/Site';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { backend } from '@/server/db';
 import { SupportContact } from '@/components/SupportContact';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Start a conversation' };
+export const metadata = fixedMetadata('/contact');
 export default async function Page({
   searchParams,
 }: {
@@ -15,7 +16,7 @@ export default async function Page({
   const { site } = await readContent();
   const { service } = await searchParams;
   return (
-    <Shell site={site}>
+    <Shell site={site} path="/contact">
       <section className="page-hero contact-hero">
         <div className="container">
           <p className="eyebrow">LET’S TALK</p>

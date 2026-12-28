@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { schemaFor } from '@/lib/search';
+import { SearchSchema } from './SearchSchema';
 import type { ContentPage, SiteContent, Section } from '@/lib/content';
 import { pagePath } from '@/lib/content';
 import { Header } from './Header';
@@ -11,10 +13,12 @@ import { SupportContact } from './SupportContact';
 export function Shell({
   site,
   children,
+  path,
   preview = false,
 }: {
   site: SiteContent;
   children: React.ReactNode;
+  path: string;
   preview?: boolean;
 }) {
   return (
@@ -28,6 +32,7 @@ export function Shell({
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      {!preview && <SearchSchema json={schemaFor(site, path)} />}
       <Header site={site} />
       <main id="main">{children}</main>
       <Footer site={site} />
@@ -62,7 +67,11 @@ export function Footer({ site }: { site: SiteContent }) {
           {site.tagline}
           <small>Process insight. Practical AI. Better ways of working.</small>
         </p>
-        <Link href="/contact" className="footer-conversation">
+        <Link
+          href="/contact"
+          className="footer-conversation"
+          aria-label="Let’s start a conversation with EGAILE"
+        >
           Let’s start a conversation ↗
         </Link>
       </div>
@@ -87,28 +96,28 @@ type CardPhoto = {
 };
 const cardPhotos: Record<string, CardPhoto> = {
   'process-gap-assessment': {
-    path: '/photos/31336030/pexels-photo-31336030/free-photo-of-indian-factory-worker-in-textile-manufacturing-facility.jpeg',
-    alt: 'A worker operating machinery in an Indian textile manufacturing facility.',
+    path: '/images/services/process-gap-assessment',
+    alt: 'A textile worker checks fabric beside a production machine',
   },
   'ai-opportunity-assessment': {
-    path: '/photos/7181109/pexels-photo-7181109.jpeg',
-    alt: 'Workshop colleagues reviewing a laptop alongside materials and equipment.',
+    path: '/images/services/ai-opportunity-assessment',
+    alt: 'A workshop team reviews a laptop alongside products and orders',
   },
   'workflow-automation': {
-    path: '/photos/4481260/pexels-photo-4481260.jpeg',
-    alt: 'Warehouse workers organising boxes, pallets and outgoing shipments.',
+    path: '/images/services/workflow-automation',
+    alt: 'Warehouse staff coordinate the movement of boxed orders',
   },
   'software-delivery-productivity': {
-    path: '/photos/7988079/pexels-photo-7988079.jpeg',
-    alt: 'Software developers working at computer workstations.',
+    path: '/images/services/software-delivery-productivity',
+    alt: 'Developers working on code at adjacent workstations',
   },
   'tools-integration-advisory': {
-    path: '/photos/6804071/pexels-photo-6804071.jpeg',
-    alt: 'Colleagues collaborating on a computer programming project.',
+    path: '/images/services/tools-integration-advisory',
+    alt: 'Colleagues reviewing software together on a shared screen',
   },
   'implementation-adoption': {
-    path: '/photos/7651717/pexels-photo-7651717.jpeg',
-    alt: 'A team discussing plans together during an office workshop.',
+    path: '/images/services/implementation-adoption',
+    alt: 'Team members planning a change to their working process',
   },
 };
 export function ServicePhoto({ page }: { page: ContentPage }) {
@@ -119,8 +128,7 @@ export function ServicePhoto({ page }: { page: ContentPage }) {
       : page.slug === 'smes'
         ? cardPhotos['ai-opportunity-assessment']
         : cardPhotos['implementation-adoption']);
-  const imageUrl = (width: number) =>
-    `https://images.pexels.com${photo.path}?auto=compress&cs=tinysrgb&w=${width}&q=80`;
+  const imageUrl = (width: number) => `${photo.path}-${width}.webp`;
   return (
     <div className="service-photo">
       <img
@@ -129,24 +137,41 @@ export function ServicePhoto({ page }: { page: ContentPage }) {
         sizes="(max-width: 700px) calc(100vw - 48px), (max-width: 1000px) 45vw, 31vw"
         alt={photo.alt}
         width={1200}
-        height={800}
+        height={
+          photo.path.endsWith('implementation-adoption')
+            ? 900
+            : photo.path.endsWith('software-delivery-productivity')
+              ? 801
+              : 800
+        }
         loading="lazy"
         decoding="async"
       />
     </div>
   );
 }
-export function ServiceCards({ pages }: { pages: ContentPage[] }) {
+export function ServiceCards({
+  pages,
+  heading: Heading = 'h2',
+}: {
+  pages: ContentPage[];
+  heading?: 'h2' | 'h3';
+}) {
   return (
     <div className="service-grid">
       {pages.map((page, i) => (
-        <Link href={pagePath(page)} className="service-card" key={page.id}>
+        <Link
+          href={pagePath(page)}
+          aria-label={`Explore ${page.title}`}
+          className="service-card"
+          key={page.id}
+        >
           <ServicePhoto page={page} />
           <div className="service-card-body">
             <p className="card-index">
               0{i + 1} / {page.type === 'service' ? 'CAPABILITY' : page.type.toUpperCase()}
             </p>
-            <h3>{page.title}</h3>
+            <Heading>{page.title}</Heading>
             <p>{page.summary}</p>
             <span className="card-link">
               Explore {page.type === 'service' ? 'the service' : page.type}
@@ -162,7 +187,7 @@ export function ServiceCards({ pages }: { pages: ContentPage[] }) {
 }
 export function Home({ site, preview = false }: { site: SiteContent; preview?: boolean }) {
   return (
-    <Shell site={site} preview={preview}>
+    <Shell site={site} path="/" preview={preview}>
       <Hero hero={site.hero} />
       <div className="market-strip">
         <div className="container">
@@ -206,7 +231,7 @@ export function ContentSection({ section: s, site }: { section: Section; site: S
           <div className="spotlight-image">
             <img
               src={site.hero.image || '/hero.jpg'}
-              alt="Conceptual connected enterprise architecture"
+              alt={site.hero.imageDecorative ? '' : site.hero.imageAlt}
               loading="lazy"
               width="1672"
               height="941"
@@ -250,7 +275,10 @@ export function ContentSection({ section: s, site }: { section: Section; site: S
           </div>
         </div>
         {s.type === 'services' && (
-          <ServiceCards pages={site.pages.filter((p) => p.type === 'service' && p.published)} />
+          <ServiceCards
+            heading="h3"
+            pages={site.pages.filter((p) => p.type === 'service' && p.published)}
+          />
         )}
         {s.type === 'faq' && (
           <div className="faq-list">
@@ -284,10 +312,10 @@ export function ContentSection({ section: s, site }: { section: Section; site: S
 }
 export function PageDetail({ site, page }: { site: SiteContent; page: ContentPage }) {
   return (
-    <Shell site={site}>
+    <Shell site={site} path={pagePath(page)}>
       <section className="page-hero">
         <div className="container">
-          <p className="breadcrumb">
+          <nav aria-label="Breadcrumb" className="breadcrumb">
             <Link href="/">Home</Link> /{' '}
             {page.type === 'service' ? (
               <Link href="/services">Solutions</Link>
@@ -296,7 +324,7 @@ export function PageDetail({ site, page }: { site: SiteContent; page: ContentPag
             ) : (
               'EGAILE'
             )}
-          </p>
+          </nav>
           <p className="eyebrow">
             {page.type === 'service'
               ? 'OUR CAPABILITIES'
@@ -312,11 +340,11 @@ export function PageDetail({ site, page }: { site: SiteContent; page: ContentPag
       </section>
       <section className="section">
         <div className="container detail-grid">
-          <div className="rich-content">
+          <article className="rich-content">
             {page.body.split('\n\n').map((p, i) => (
               <p key={i}>{p}</p>
             ))}
-          </div>
+          </article>
           <aside className="detail-aside">
             <p className="eyebrow">
               {page.deliverables.length ? 'WHAT WE EXPLORE' : 'YOUR NEXT STEP'}
@@ -331,6 +359,7 @@ export function PageDetail({ site, page }: { site: SiteContent; page: ContentPag
             <h3>Start with your business question.</h3>
             <Link
               className="button primary"
+              aria-label={`Let’s talk about ${page.title}`}
               href={'/contact?service=' + (page.type === 'service' ? page.slug : '')}
             >
               Let’s talk ↗
@@ -361,7 +390,11 @@ export function Closing() {
             <br />A better next step.
           </h2>
         </div>
-        <Link className="button white" href="/contact">
+        <Link
+          className="button white"
+          href="/contact"
+          aria-label="Start a conversation with EGAILE"
+        >
           Start a conversation ↗
         </Link>
       </div>

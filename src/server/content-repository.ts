@@ -1,5 +1,13 @@
+import { publicCopy } from '@/lib/public-copy';
+import { modifiedDates } from '@/lib/last-modified';
 import { randomUUID, createHash } from 'node:crypto';
-import { defaultSite, pagePath, siteSchema, updateServiceArea, type SiteContent } from '@/lib/content';
+import {
+  defaultSite,
+  pagePath,
+  siteSchema,
+  updateServiceArea,
+  type SiteContent,
+} from '@/lib/content';
 import { readStore, transaction, type Store, type RecordData } from './db';
 import { backend } from './db';
 import { unstable_cache } from 'next/cache';
@@ -24,18 +32,21 @@ async function getDraft(store: Store): Promise<{ site: SiteContent; version: num
     version: head.version,
   };
 }
-async function loadPublished(): Promise<{ site: SiteContent; version: number }> {
-  const head = await (
-    await readStore()
-  ).get<RecordData & { site: SiteContent; version: number }>('publishedContent', 'site');
-  if (!head) return { site: structuredClone(defaultSite), version: 1 };
-  return { site: updateServiceArea(siteSchema.parse(head.site)), version: head.version };
+type Published = { site: SiteContent; version: number; modified?: Record<string, string> };
+async function loadPublished(): Promise<Published> {
+  const head = await (await readStore()).get<RecordData & Published>('publishedContent', 'site');
+  if (!head) return { site: publicCopy(structuredClone(defaultSite)), version: 1 };
+  return {
+    site: publicCopy(updateServiceArea(siteSchema.parse(head.site))),
+    version: head.version,
+    modified: head.modified,
+  };
 }
-const cachedPublished = unstable_cache(loadPublished, ['egaile-public-content-v1'], {
+const cachedPublished = unstable_cache(loadPublished, ['egaile-public-content-v2'], {
   tags: ['egaile-public-content'],
   revalidate: 60,
 });
-export async function readContent(draft = false): Promise<{ site: SiteContent; version: number }> {
+export async function readContent(draft = false): Promise<Published> {
   if (draft) return transaction(getDraft);
   return backend() === 'firebase' && process.env.NODE_ENV !== 'test'
     ? cachedPublished()
@@ -51,10 +62,7 @@ export async function writeContent(
   if (Buffer.byteLength(JSON.stringify(site)) > 280000) throw new Error('CONTENT_LIMIT');
   return transaction(async (store) => {
     const current = await getDraft(store);
-    const previous = await store.get<RecordData & { site: SiteContent }>(
-      'publishedContent',
-      'site',
-    );
+    const previous = await store.get<RecordData & Published>('publishedContent', 'site');
     const redirects = await store.list<RecordData & { old_path: string; new_path: string }>(
       'redirects',
       300,
@@ -95,6 +103,12 @@ export async function writeContent(
       await store.set('publishedContent', 'site', {
         site: { ...site, pages: site.pages.filter((p) => p.published) },
         version: nextVersion,
+        modified: modifiedDates(
+          publicCopy(updateServiceArea(prior)),
+          publicCopy(updateServiceArea(site)),
+          previous?.modified || {},
+          now.slice(0, 10),
+        ),
         published_at: now,
         actor,
       });
