@@ -20,11 +20,11 @@ import {
   type Saved,
   type Party,
 } from '@/lib/business-document';
+import { emailDraft, letterSchema, type Letter } from '@/lib/document-email';
 import styles from './DocumentsPanel.module.css';
 
 const api = '/api/admin/documents';
 type Summary = { id: string; kind: Kind; number: string; company: string; updated: string };
-type Letter = { to: string; subject: string; body: string };
 type Props = { dirty: boolean; setDirty: (dirty: boolean) => void; signout: () => void };
 async function request(data?: unknown, query?: { id: string } | { after: string }) {
   const r = await fetch(api + (query ? '?' + new URLSearchParams(query) : ''), {
@@ -51,6 +51,24 @@ async function request(data?: unknown, query?: { id: string } | { after: string 
     );
   }
   return r;
+}
+async function brandMark() {
+  const response = await fetch('/brand/egaile-mark.png');
+  if (!response.ok) return undefined;
+  const blob = await response.blob();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+async function localPdf(doc: BusinessDocument) {
+  const [{ renderPdf }, mark] = await Promise.all([
+    import('@/lib/render-document'),
+    brandMark().catch(() => undefined),
+  ]);
+  return renderPdf(doc, mark);
 }
 function fileDownload(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -272,7 +290,9 @@ export default function DocumentsPanel({ dirty, setDirty, signout }: Props) {
     });
   }
   function ready() {
-    const problem = documentProblem(doc);
+    const problem = businessDocument.safeParse(doc).success
+      ? documentProblem(doc)
+      : 'Check the dates and field lengths.';
     if (problem) {
       setError(problem);
       setNotice('');
@@ -290,7 +310,7 @@ export default function DocumentsPanel({ dirty, setDirty, signout }: Props) {
     }
     void run(async () => {
       try {
-        const blob = await (await request({ action: 'pdf', doc })).blob();
+        const blob = new Blob([await localPdf(doc)], { type: 'application/pdf' });
         if (tab && !tab.closed) {
           const url = URL.createObjectURL(blob);
           tab.location.replace(url);
@@ -312,18 +332,28 @@ export default function DocumentsPanel({ dirty, setDirty, signout }: Props) {
     dialog.current?.showModal();
   }
   function email(direct: boolean) {
-    if (!letter.to.trim() || !letter.subject.trim() || !letter.body.trim()) {
-      setError('Complete the email address, subject and message.');
+    const parsed = letterSchema.safeParse(letter);
+    if (!parsed.success) {
+      setError('Check the recipient email address, subject and message.');
       return;
     }
     if (direct && !confirm('Send ' + filename(doc) + ' to ' + letter.to + ' now?')) return;
     void run(async () => {
-      const r = await request(
-        direct
-          ? { action: 'send', confirm: true, requestId: requestId.current, doc, letter }
-          : { action: 'draft', doc, letter },
-      );
-      if (!direct) fileDownload(await r.blob(), filename(doc).replace(/\.pdf$/, '.eml'));
+      if (direct) {
+        await request({
+          action: 'send',
+          confirm: true,
+          requestId: requestId.current,
+          doc,
+          letter: parsed.data,
+        });
+      } else {
+        const message = emailDraft(parsed.data, doc, await localPdf(doc));
+        fileDownload(
+          new Blob([message], { type: 'message/rfc822' }),
+          filename(doc).replace(/\.pdf$/, '.eml'),
+        );
+      }
       dialog.current?.close();
       setNotice(
         direct

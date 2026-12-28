@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readStore, transaction } from './db';
 import { filename, type BusinessDocument, type Saved } from '../lib/business-document';
+import type { Letter } from '../lib/document-email';
 import { supportEmail } from '../lib/enquiry-options';
 
 const collection = 'businessDocuments';
@@ -37,51 +38,6 @@ export async function removeDocument(id: string, version: number) {
     if (current?.version !== version) throw new Error('VERSION_CONFLICT');
     await db.delete(collection, id);
   });
-}
-export type Letter = { to: string; subject: string; body: string };
-const encode = (data: string | Buffer) =>
-  Buffer.from(data)
-    .toString('base64')
-    .match(/.{1,76}/g)
-    ?.join('\r\n') || '';
-// Fold long UTF-8 subject lines without splitting a code point.
-function subjectLine(value: string) {
-  const pieces: string[] = [];
-  let part = '';
-  for (const ch of value) {
-    if (Buffer.byteLength(part + ch) > 42) {
-      pieces.push(part);
-      part = '';
-    }
-    part += ch;
-  }
-  pieces.push(part);
-  return pieces.map((p) => '=?UTF-8?B?' + encode(p) + '?=').join('\r\n ');
-}
-export function emailDraft(letter: Letter, doc: BusinessDocument, pdf: Buffer) {
-  const boundary = 'egaile-' + randomUUID(),
-    file = filename(doc);
-  return [
-    'X-Unsent: 1',
-    'To: ' + letter.to,
-    'Subject: ' + subjectLine(letter.subject),
-    'MIME-Version: 1.0',
-    'Content-Type: multipart/mixed; boundary="' + boundary + '"',
-    '',
-    '--' + boundary,
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    encode(letter.body),
-    '--' + boundary,
-    'Content-Type: application/pdf; name="' + file + '"',
-    'Content-Transfer-Encoding: base64',
-    'Content-Disposition: attachment; filename="' + file + '"',
-    '',
-    encode(pdf),
-    '--' + boundary + '--',
-    '',
-  ].join('\r\n');
 }
 export function canSend() {
   return !!process.env.RESEND_API_KEY;

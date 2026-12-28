@@ -77,4 +77,4 @@ Sign in as an owner and open [Documents](https://www.egaile.com/admin?tab=docume
 3. Use **Save draft** for unfinished work. Only owners can reopen drafts. The menu shows the 50 most recent saves first. Use **Load older drafts** for the next 50. **Make a copy** clears the number and dates. Save a separate PDF for your records.
 4. Use **Preview PDF** to check the details. **Download PDF** saves a file for sharing. **Email PDF** lets you edit the recipient, subject and message. Download the attached-PDF email draft (.eml) for a compatible mail app or use **Send email** if the site's Resend integration is configured. Direct sending requires confirmation.
 
-Saving, downloading and sending are separate actions. None publishes a document on the website. The tool does not verify GST registrations, file returns or register e-invoices.
+PDF previews, downloads and email drafts are generated in the browser. Saving and direct sending are separate actions. None publishes a document on the website. The tool does not verify GST registrations, file returns or register e-invoices.
