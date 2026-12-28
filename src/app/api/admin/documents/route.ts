@@ -1,6 +1,7 @@
+import { letterSchema } from '@/lib/document-email';
 import { z } from 'zod';
 import { requirePermission, checkOrigin, readJson, safeError } from '@/server/auth';
-import { businessDocument, documentProblem, filename } from '@/lib/business-document';
+import { businessDocument, documentProblem } from '@/lib/business-document';
 import {
   canSend,
   openDocument,
@@ -8,20 +9,9 @@ import {
   saveDocument,
   removeDocument,
   sendDocument,
-  emailDraft,
 } from '@/server/business-documents';
 
 const headers = { 'Cache-Control': 'private, no-store' };
-const letter = z.strictObject({
-  to: z.email().max(254),
-  subject: z
-    .string()
-    .trim()
-    .min(1)
-    .max(260)
-    .regex(/^[^\x00-\x1f\x7f]+$/),
-  body: z.string().trim().min(1).max(4000),
-});
 const saved = { id: z.uuid(), version: z.int().positive() };
 const action = z.union([
   z.strictObject({
@@ -30,12 +20,10 @@ const action = z.union([
     previous: z.strictObject(saved).optional(),
   }),
   z.strictObject({ action: z.literal('delete'), ...saved }),
-  z.strictObject({ action: z.literal('pdf'), doc: businessDocument }),
-  z.strictObject({ action: z.literal('draft'), doc: businessDocument, letter }),
   z.strictObject({
     action: z.literal('send'),
     doc: businessDocument,
-    letter,
+    letter: letterSchema,
     confirm: z.literal(true),
     requestId: z.uuid(),
   }),
@@ -77,30 +65,16 @@ export async function POST(req: Request) {
       });
     const issue = documentProblem(doc);
     if (issue) return problem(issue);
+    if (!canSend())
+      return problem('Direct sending is unavailable. Download the email draft instead.', 503);
     const { makePdf } = await import('@/server/document-pdf');
     const pdf = await makePdf(doc);
-    if (data.action === 'send') {
-      if (!canSend())
-        return problem('Direct sending is unavailable. Download the email draft instead.', 503);
-      try {
-        await sendDocument(data.letter, doc, pdf, data.requestId);
-      } catch {
-        return problem('Email could not be confirmed. Check delivery before trying again.', 502);
-      }
-      return Response.json({ accepted: true }, { headers });
+    try {
+      await sendDocument(data.letter, doc, pdf, data.requestId);
+    } catch {
+      return problem('Email could not be confirmed. Check delivery before trying again.', 502);
     }
-    const draft = data.action === 'draft';
-    const file = draft ? filename(doc).replace(/\.pdf$/, '.eml') : filename(doc);
-    return new Response(
-      data.action === 'draft' ? emailDraft(data.letter, doc, pdf) : new Uint8Array(pdf),
-      {
-        headers: {
-          ...headers,
-          'Content-Type': draft ? 'message/rfc822' : 'application/pdf',
-          'Content-Disposition': 'attachment; filename="' + file + '"',
-        },
-      },
-    );
+    return Response.json({ accepted: true }, { headers });
   } catch (error) {
     return safeError(error);
   }

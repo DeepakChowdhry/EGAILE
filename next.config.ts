@@ -10,10 +10,7 @@ const config: NextConfig = {
     '@vercel/oidc',
   ],
   outputFileTracingIncludes: {
-    '/api/admin/documents': [
-      './public/brand/egaile-mark.png',
-      './node_modules/pdfmake/fonts/Roboto/*.ttf',
-    ],
+    '/api/admin/documents': ['./public/brand/egaile-mark.png'],
   },
   poweredByHeader: false,
   // Return complete head metadata even to crawlers that do not execute scripts.

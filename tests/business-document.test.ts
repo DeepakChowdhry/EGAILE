@@ -14,7 +14,6 @@ import {
   type Kind,
 } from '../src/lib/business-document';
 import {
-  emailDraft,
   openDocument,
   recentDocuments,
   removeDocument,
@@ -22,6 +21,7 @@ import {
   sendDocument,
 } from '../src/server/business-documents';
 import { transaction } from '../src/server/db';
+import { emailDraft, letterSchema } from '../src/lib/document-email';
 import { makePdf } from '../src/server/document-pdf';
 
 process.env.EGAILE_DATA_DIR = '.data/doc-test-' + randomUUID();
@@ -157,6 +157,8 @@ test('a long invoice exports as PDF and attaches to the unsent draft and mocked 
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.ok((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length > 1);
   const letter = { to: 'accounts@example.com', ...emailText(doc) };
+  assert.ok(!letterSchema.safeParse({ ...letter, to: 'invalid' }).success);
+  assert.ok(!letterSchema.safeParse({ ...letter, subject: 'Hi\r\nBcc: test@example.com' }).success);
   const draft = emailDraft(letter, doc, pdf);
   assert.match(draft, /^X-Unsent: 1\r\nTo: accounts@example.com/);
   assert.match(draft, /filename="Invoice-EGA-01.pdf"/);
