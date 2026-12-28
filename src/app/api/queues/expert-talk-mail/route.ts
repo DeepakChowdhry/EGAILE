@@ -1,7 +1,12 @@
-import { mailQueue } from '@/server/talk-mail';
 import { z } from 'zod';
 import { transaction } from '@/server/db';
-import { mailEnabled, mailTopic, processGuest, processSession } from '@/server/talk-mail';
+import {
+  mailEnabled,
+  mailQueue,
+  mailTopic,
+  processGuest,
+  processSession,
+} from '@/server/talk-mail';
 const jobs = z.union([
   z.strictObject({ id: z.string().regex(/^[0-9a-f]{64}$/), created: z.iso.datetime() }),
   z.strictObject({ session: z.uuid(), version: z.number().int().positive() }),
