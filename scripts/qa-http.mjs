@@ -37,6 +37,7 @@ const pages = new Set([
   '/',
   '/services',
   '/industries',
+  '/case-studies/automotive-packaging',
   '/approach',
   '/about',
   '/contact',
@@ -46,6 +47,7 @@ const pages = new Set([
   '/solutions',
 ]);
 const assets = new Set(['/icon.png', '/brand/egaile-mark.png']);
+const documents = new Set();
 for (const p of pages) {
   if (pages.size > 100) throw Error('Crawl limit exceeded');
   await check(
@@ -70,6 +72,7 @@ for (const p of pages) {
           !/^\/(?:_next|admin|preview|api)\b/.test(href)
         ) {
           if (/\.(?:png|jpg|webp|ico|svg)$/.test(href)) assets.add(href);
+          else if (/\.pdf$/i.test(href)) documents.add(href);
           else pages.add(href);
         }
       }
@@ -86,6 +89,15 @@ await check('ASSETS', 'All discovered local image assets load', async () => {
     assert.match(r.headers.get('content-type') || '', /^image\//, p);
   }
   return `${assets.size} assets`;
+});
+await check('DOCUMENTS', 'Case study download and linked PDFs load', async () => {
+  assert.ok(documents.has('/case-studies/automotive-packaging/EGAILE-automotive-packaging.pdf'));
+  for (const path of documents) {
+    const response = await call(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type') || '', /^application\/pdf\b/i, path);
+    assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+  }
 });
 await check('404', 'Unknown page returns 404', async () =>
   assert.equal((await call('/qa-missing-page')).status, 404),
