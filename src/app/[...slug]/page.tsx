@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { readContent, lookupRedirect } from '@/server/content-repository';
 import { pagePath } from '@/lib/content';
+import { detailMetadata } from '@/lib/search';
 import { PageDetail } from '@/components/Site';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({
@@ -13,15 +14,7 @@ export async function generateMetadata({
   const url = '/' + (await params).slug.join('/');
   const { site } = await readContent();
   const page = site.pages.find((p) => p.published && pagePath(p) === url);
-  return page
-    ? {
-        title: page.seoTitle
-          ? { absolute: page.seoTitle.replace(/\n/g, ' ') }
-          : page.title.replace(/\n/g, ' '),
-        description: page.seoDescription || page.summary,
-        alternates: { canonical: url },
-      }
-    : {};
+  return page ? detailMetadata(page) : { robots: { index: false } };
 }
 export default async function Page({
   params,

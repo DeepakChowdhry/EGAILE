@@ -33,6 +33,7 @@ export function Hero({ hero }: { hero: SiteContent['hero'] }) {
           <img
             src={hero.image}
             alt={hero.imageDecorative ? '' : hero.imageAlt}
+            loading="eager"
             fetchPriority="high"
             width="1672"
             height="941"

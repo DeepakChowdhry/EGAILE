@@ -422,7 +422,7 @@ p {
 .service-card-body {
   padding: 25px 3px 23px;
 }
-.service-card h3 {
+.service-card :is(h2, h3) {
   font-size: 27px;
   font-weight: 400;
   letter-spacing: -0.025em;
@@ -490,7 +490,7 @@ p {
   background: var(--blue);
   color: white;
 }
-.service-card:is(:hover, :focus-visible) h3 {
+.service-card:is(:hover, :focus-visible) :is(h2, h3) {
   color: var(--blue);
 }
 .service-card:is(:hover, :focus-visible) .service-photo img {
@@ -1637,7 +1637,7 @@ p {
   .hero h1 {
     max-width: 570px;
   }
-  .service-card h3 {
+  .service-card :is(h2, h3) {
     font-size: 24px;
   }
   .spotlight-grid {
@@ -1730,7 +1730,7 @@ p {
   .service-photo {
     height: 185px;
   }
-  .service-card h3 {
+  .service-card :is(h2, h3) {
     font-size: 23px;
     min-height: 83px;
   }
@@ -1961,7 +1961,7 @@ p {
   .service-photo {
     height: 230px;
   }
-  .service-card h3 {
+  .service-card :is(h2, h3) {
     font-size: 28px;
     min-height: auto;
   }

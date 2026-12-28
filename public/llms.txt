@@ -1,0 +1,32 @@
+# EGAILE
+
+> EGAILE is an IT and AI process consultancy for small and medium-sized businesses in India and software delivery teams. Start with one workflow, understand the problem and test a practical change.
+
+## Who we help
+
+- [Indian SMEs](https://www.egaile.com/industries/smes) — Teams improving manual processes and connecting existing tools.
+- [Software companies](https://www.egaile.com/industries/it-services) — Engineering and delivery teams reviewing how work moves from coding to release.
+
+## Consulting services
+
+- [Process & gap assessment](https://www.egaile.com/services/process-gap-assessment) — Map handoffs and identify delays, duplication and rework.
+- [AI opportunity assessment](https://www.egaile.com/services/ai-opportunity-assessment) — Check available data, existing systems and human review needs before selecting a tool.
+- [Workflow automation](https://www.egaile.com/services/workflow-automation) — Identify repetitive steps and decide which exceptions need human attention.
+- [Software delivery productivity](https://www.egaile.com/services/software-delivery-productivity) — Review coding, pull requests, testing and release handoffs.
+- [Tools & integration advisory](https://www.egaile.com/services/tools-integration-advisory) — Assess how current tools can exchange information.
+- [Implementation & adoption](https://www.egaile.com/services/implementation-adoption) — Pilot changes with the people doing the work and review adoption.
+
+## Methodology
+
+[Our approach](https://www.egaile.com/approach)
+
+1. Understand & Align — Agree on the problem and establish a baseline.
+2. Design — Select a change that fits the current workflow and constraints.
+3. Pilot — Test the change on a limited scope with human oversight.
+4. Review — Compare outcomes with the baseline and decide what to improve or expand.
+
+## Evidence and contact
+
+- [Automotive packaging case study](https://www.egaile.com/case-studies/automotive-packaging) — Weld inspection, fleet planning and Tally-linked dispatch tracking. No guaranteed savings.
+- [About EGAILE](https://www.egaile.com/about)
+- [Contact](https://www.egaile.com/contact) — Support@egaile.com, +91-9310424041, India.

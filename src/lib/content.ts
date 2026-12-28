@@ -115,6 +115,9 @@ export const siteSchema = z
       'cookies',
       'services',
       'solutions',
+      'our-approach',
+      'who-we-help',
+      'case-study',
       'industries',
       'insights',
       'preview',
@@ -138,6 +141,7 @@ export const siteSchema = z
     const publishedPaths = new Set([
       '/',
       '/services',
+      '/case-studies/automotive-packaging',
       '/solutions',
       '/industries',
       '/insights',

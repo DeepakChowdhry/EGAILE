@@ -45,6 +45,9 @@ const pages = new Set([
   '/cookies',
   '/insights',
   '/solutions',
+  '/who-we-help',
+  '/our-approach',
+  '/case-study',
 ]);
 const assets = new Set(['/icon.png', '/brand/egaile-mark.png']);
 const documents = new Set();
@@ -64,7 +67,23 @@ for (const p of pages) {
       assert.equal(r.status, 200);
       const html = await r.text();
       assert.match(html, /<main[\s>]/);
-      assert.match(html, /<h1[\s>]/);
+      assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, p);
+      const head = html.split('</head>')[0];
+      assert.ok(head.includes('rel="canonical"'), p);
+      assert.ok(head.includes('property="og:title"') && head.includes('name="twitter:card"'), p);
+      const schema = head.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s);
+      assert.ok(schema, p);
+      const graph = JSON.parse(schema[1])['@graph'];
+      assert.ok(
+        graph.some((x) => x['@type'] === 'Organization'),
+        p,
+      );
+      if (p !== '/')
+        assert.ok(
+          graph.some((x) => x['@type'] === 'BreadcrumbList'),
+          p,
+        );
+      assert.ok(!html.includes('images.pexels.com'), p);
       for (const [, href] of html.matchAll(/href="([^"#?]+)(?:[?#][^"]*)?"/g)) {
         if (
           href.startsWith('/') &&
@@ -96,15 +115,32 @@ await check('DOCUMENTS', 'Case study download and linked PDFs load', async () =>
     const response = await call(path);
     assert.equal(response.status, 200, path);
     assert.match(response.headers.get('content-type') || '', /^application\/pdf\b/i, path);
-    assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+    assert.equal(
+      Buffer.from(await response.arrayBuffer())
+        .subarray(0, 5)
+        .toString(),
+      '%PDF-',
+    );
   }
 });
 await check('404', 'Unknown page returns 404', async () =>
   assert.equal((await call('/qa-missing-page')).status, 404),
 );
-await check('SEO', 'Sitemap and prelaunch robots policy', async () => {
-  assert.equal((await call('/sitemap.xml')).status, 200);
-  assert.match(await (await call('/robots.txt')).text(), /Disallow: \//);
+await check('SEO', 'Canonical sitemap, crawler policy and machine-readable summary', async () => {
+  const xml = await (await call('/sitemap.xml')).text();
+  assert.match(xml, /<lastmod>\d{4}-\d{2}-\d{2}/);
+  assert.match(xml, /<loc>https:\/\/www.egaile.com\/services<\/loc>/);
+  assert.doesNotMatch(xml, /\/(admin|preview|solutions|cookies|api)(\/|<)/);
+  const rules = await (await call('/robots.txt')).text();
+  for (const agent of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot'])
+    assert.ok(
+      rules.includes('User-Agent: ' + agent) || rules.includes('User-agent: ' + agent),
+      agent,
+    );
+  assert.match(rules, /Disallow: \/admin/);
+  assert.doesNotMatch(rules, /^Disallow: \/$/m);
+  assert.ok(rules.includes('Sitemap: https://www.egaile.com/sitemap.xml'));
+  assert.match(await (await call('/llms.txt')).text(), /Support@egaile.com/);
 });
 await check('HEADERS', 'Security headers and private framing policy', async () => {
   const r = await call('/');
@@ -155,12 +191,11 @@ await check('TITLES', 'Public detail pages do not duplicate the brand suffix', a
     assert.doesNotMatch(title, /\| EGAILE\s*\| EGAILE/, p);
   }
 });
-await check('CONTACT-STORAGE', 'Contact page describes the actual storage backend', async () => {
+await check('CONTACT-EMAIL', 'Contact page explains the current email handoff', async () => {
   const html = await (await call('/contact')).text();
-  assert.equal(
-    html.includes('submissions are stored on this computer'),
-    health.edition === 'local',
-  );
+  assert.ok(html.includes('Continue to email'));
+  assert.ok(html.includes('Your email app sends the enquiry'));
+  assert.ok(!html.includes('submissions are stored on this computer'));
 });
 if (!mutate)
   await check('GOOGLE-ONLY', 'Cloud sign-in cannot use local owner shortcut', async () =>
