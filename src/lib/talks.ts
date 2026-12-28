@@ -2,6 +2,16 @@ import { z } from 'zod';
 export const duration = 30 * 60000;
 export const states = ['Registered', 'Invited', 'Attended', 'No show', 'Cancelled'] as const;
 export type Guest = {
+  mail?: {
+    confirmation?: string;
+    reminder?: number;
+    reminderSent?: number;
+    due?: number;
+    wake?: number;
+    issue?: string;
+    leasedUntil?: number;
+    lease?: string;
+  };
   id: string;
   session: string;
   name: string;
@@ -69,13 +79,14 @@ export const talkFields = z.strictObject({
 });
 export type TalkInput = z.infer<typeof talkFields>;
 export type Session = TalkInput & {
+  mailRevision?: string;
   id: string;
   version: number;
   published: boolean;
   updated: string;
   photo: string;
 };
-export type PublicTalk = Omit<Session, 'meeting' | 'published' | 'updated'>;
+export type PublicTalk = Omit<Session, 'mailRevision' | 'meeting' | 'published' | 'updated'>;
 export const blankTalk = (): TalkInput => ({
   title: '',
   date: '',
@@ -115,6 +126,14 @@ export function publishingProblem(t: TalkInput) {
     !t.description.trim()
   )
     return 'Add a title, date, time, speaker, area of expertise and description before publishing.';
+  if (
+    !t.closed &&
+    !t.meeting &&
+    !t.stream &&
+    !t.hostRegistration &&
+    phase(t, Date.now()) === 'Upcoming'
+  )
+    return 'Add a private meeting link, YouTube Live link or provider registration page before opening registration.';
   if (t.meeting && t.stream) return 'Choose either a private meeting or a public YouTube stream.';
   if (t.hostRegistration && t.meeting && t.hostRegistration === t.meeting)
     return 'Keep the private joining link separate from the public registration page.';

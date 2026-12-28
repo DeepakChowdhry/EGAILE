@@ -4,6 +4,7 @@ import {
   asPublic,
   blankTalk,
   phase,
+  start,
   publishingProblem,
   states,
   talkDate,
@@ -115,8 +116,28 @@ function exportCsv(rows: Guest[]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
+function mailStatus(g: Guest, t: Session) {
+  if (!['Registered', 'Invited'].includes(g.status)) return 'No more emails scheduled';
+  if (!t.published) return 'Emails paused while unpublished';
+  if (g.mail?.issue) return g.mail.issue + ' · Check for pending emails';
+  if (g.mail?.reminderSent === start(t))
+    return 'Confirmation and reminder accepted by email provider';
+  if (!g.mail?.confirmation)
+    return phase(t, Date.now()) === 'Upcoming'
+      ? 'Confirmation pending'
+      : 'No automatic email recorded';
+  if (g.mail.confirmation !== t.mailRevision) return 'Updated details pending';
+  if (g.mail.reminder === start(t)) return 'Confirmation accepted · No separate reminder needed';
+  if (start(t) <= Date.now()) return 'Confirmation accepted · No reminder recorded';
+  return g.mail.due === start(t) - 900000
+    ? 'Confirmation accepted · Reminder scheduled'
+    : 'Confirmation accepted · Scheduling reminder';
+}
 type Props = { dirty: boolean; setDirty: (x: boolean) => void; signout: () => void };
 export default function TalksPanel({ dirty, setDirty, signout }: Props) {
+  const [email, setEmail] = useState(false),
+    [checked, setChecked] = useState(''),
+    [canCheck, setCanCheck] = useState(false);
   const [rows, setRows] = useState<Session[]>([]),
     [current, setCurrent] = useState<Session | null>(null);
   const [mode, setMode] = useState<'list' | 'edit' | 'guests'>('list'),
@@ -147,7 +168,11 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
     }
   }
   async function refresh() {
-    setRows((await api()).sessions);
+    const data = await api();
+    setEmail(!!data.email);
+    setChecked(data.checked || '');
+    setCanCheck(!!data.canCheck);
+    setRows(data.sessions);
   }
   useEffect(() => {
     void run(refresh);
@@ -335,6 +360,39 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
       <fieldset disabled={busy} className={s.fields}>
         {mode === 'list' && (
           <>
+            {canCheck && (
+              <section className={s.card}>
+                <h2>Registration emails</h2>
+                <p>
+                  {email
+                    ? 'Automatic confirmations and 15-minute reminders are enabled for EGAILE bookings.'
+                    : 'Sender setup pending. Use manual invitations until the production Resend key is connected.'}
+                </p>
+                <div className={s.row}>
+                  <button
+                    className={action}
+                    onClick={() =>
+                      void run(async () => {
+                        await api({ action: 'checkQueue' });
+                        setChecked('');
+                        setNotice(
+                          'Queue check requested. Refresh in a few seconds. No email is sent.',
+                        );
+                      })
+                    }
+                  >
+                    Check queue
+                  </button>
+                  <p>
+                    {checked
+                      ? 'Queue verified ' +
+                        new Date(checked).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) +
+                        ' IST'
+                      : 'This check tests scheduling without sending email.'}
+                  </p>
+                </div>
+              </section>
+            )}
             {!rows.length && !busy && !error && (
               <div className={s.empty}>
                 <div className="eyebrow">EXPERT TALKS / 30 MINUTES</div>
@@ -378,8 +436,7 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
             ))}
             <p>
               All times use India Standard Time. Native seat reservations appear under
-              Registrations. Private requests use the website’s enquiry channel. Invitations are
-              sent from your own email app.
+              Registrations. Private requests use the website’s enquiry channel.
             </p>
           </>
         )}
@@ -450,9 +507,11 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
             <section className={s.card}>
               <h2>Joining and registration</h2>
               <p>
-                By default, visitors reserve a seat with EGAILE. Use the registration list to send
-                invitations. Add a provider’s public sign-up page to let them manage confirmations
-                and reminders instead.
+                Leave the external registration page blank for EGAILE bookings.{' '}
+                {email
+                  ? 'We email the joining link on registration and a reminder 15 minutes before the talk. Changing the time or joining link sends updated details to registered guests.'
+                  : 'Automatic email is not connected. Send invitations from the registration list.'}{' '}
+                If you add a provider’s registration page, the provider handles emails.
               </p>
               {field(
                 'hostRegistration',
@@ -469,8 +528,8 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
                 'Google Meet, Teams or Zoom',
               )}
               <p>
-                Send private links to registrants from your email app before the talk. For an open
-                broadcast, add a YouTube Live link below.
+                Private links are shared with registered guests only. For an open broadcast, add a
+                YouTube Live link below.
               </p>
               <label className={s.check}>
                 <input
@@ -550,8 +609,40 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
                   attendance.
                 </p>
               )}
+              <div className={s.row}>
+                <button className={action} onClick={() => loadGuests(current)}>
+                  Refresh registrations
+                </button>
+                {email &&
+                  !current.hostRegistration &&
+                  current.published &&
+                  phase(current, Date.now()) === 'Upcoming' && (
+                    <button
+                      className={action}
+                      disabled={!list.length}
+                      onClick={() =>
+                        void run(async () => {
+                          await api({ action: 'retryMail', previous: reference(current) });
+                          setNotice(
+                            'Checking pending emails. Refresh registrations to see the latest status.',
+                          );
+                        })
+                      }
+                    >
+                      Retry pending emails
+                    </button>
+                  )}
+              </div>
               <details>
                 <summary>Add a registration</summary>
+                {email &&
+                  !current.hostRegistration &&
+                  current.published &&
+                  phase(current, Date.now()) === 'Upcoming' && (
+                    <p>
+                      Adding a guest will send a confirmation. Only add people who requested a seat.
+                    </p>
+                  )}
                 <form
                   className={s.add}
                   onSubmit={(e) => {
@@ -602,9 +693,11 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
                 />
               </label>
               <p>
-                {current.meeting || current.stream
-                  ? 'Prepare an invitation, send it in your email app, then mark the guest Invited.'
-                  : 'Add a private meeting or YouTube Live link to prepare invitations.'}{' '}
+                {email && !current.hostRegistration
+                  ? 'Cancelled registrations receive no further automated emails. Refresh to check provider acceptance. This does not confirm inbox delivery.'
+                  : current.meeting || current.stream
+                    ? 'Prepare an invitation, send it in your email app, then mark the guest Invited.'
+                    : 'Add a private meeting or YouTube Live link to prepare invitations.'}{' '}
                 Status changes are saved immediately.
               </p>
             </section>
@@ -620,6 +713,7 @@ export default function TalksPanel({ dirty, setDirty, signout }: Props) {
                       {g.email}
                       {g.company ? ' · ' + g.company : ''}
                     </p>
+                    {email && !current.hostRegistration && <p>{mailStatus(g, current)}</p>}
                   </div>
                   {g.status !== 'Cancelled' && (current.meeting || current.stream) ? (
                     <a className={s.link} href={share(current, g)}>

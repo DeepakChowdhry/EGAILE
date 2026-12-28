@@ -85,8 +85,17 @@ PDF previews, downloads and email drafts are generated in the browser. Saving an
 2. Use an approved JPG, PNG or WebP speaker portrait up to 8 MB. The upload is cropped to a square. Initials appear when no photo is supplied. Add an optional bio and YouTube preview.
 3. Choose **Save draft**, check the preview and publish when ready. The earliest upcoming session is featured automatically. **Unpublish** hides a session and its portrait but retains registrations.
 4. Leave the host registration URL blank to collect reservations in EGAILE. Visitors get an on-screen confirmation and a calendar file. For external registration, paste the provider's public signup page. Manage those bookings with the provider. Never paste a private meeting link in a public field.
-5. For a private meeting, add the joining URL to **Private meeting link**. Under **Manage registrations**, prepare each invitation, send it from your email app and mark the guest Invited. EGAILE does not send invitations automatically. For an open broadcast, use YouTube Live instead. The live action appears at the start time.
+5. Before opening bookings, enter a **Private meeting link** or a **YouTube Live** URL. With email enabled, guests who reserve through EGAILE receive the link on registration and a reminder 15 minutes before the session. Registrations within 15 minutes receive one confirmation. Time and joining link changes trigger updated details. While sending is disconnected, use **Prepare invitation** to send from your own email app.
 6. Close bookings, add or filter guests, update attendance and export the current list as CSV. Keep registration data private. Remove guest records when no longer needed. Unpublish and remove registrations before deleting a session. The current limits are 200 stored sessions and 1,000 guest records per session.
 7. Add a YouTube recording and save the live update. The replay is shown after the session ends. For a past talk, enter its original date and time.
 
 Private discussion requests and topic suggestions use the same enquiry channel as the rest of the website. In email mode visitors must send the draft from their mail app. These requests do not reserve seats.
+
+
+### Automatic email setup
+
+Use a verified Resend sender. In Vercel, set a sensitive, production-only `TALK_RESEND_API_KEY` with sending access scoped to the verified domain. Set `TALK_NOTIFICATION_FROM` if the sender differs from Support@egaile.com. Redeploy to apply changes. These settings apply only to Expert Talks. Existing shared `RESEND_API_KEY` and `NOTIFICATION_FROM` are fallbacks. Do not put keys in the repository or browser code.
+
+Under **Expert talks**, click **Check queue**, wait a few seconds and refresh to see the last successful check. This checks Vercel Queues and database access without sending a message. It does not check the sender. Review **Manage registrations** to see accepted messages, scheduled reminders and errors. After reconnecting a sender, use **Retry pending emails** on each upcoming event to pick up missed registrations. Accepted messages are skipped. Check Resend for inbox delivery or bounces.
+
+Unpublish the session or cancel/remove a registration to stop its future messages. Closing new registrations keeps reminders active for existing guests. External booking providers handle their own emails. Manual additions to published, upcoming EGAILE sessions trigger email too.
