@@ -1,0 +1,359 @@
+.panel {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.panel :is(input, select, textarea, button) {
+  font-family: inherit;
+}
+.panel :is(input, textarea, select):focus-visible {
+  outline: 2px solid #1872cc;
+  outline-offset: 1px;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  background: #f4f6f8;
+  z-index: 3;
+  padding: 12px 0;
+  margin: -14px 0 6px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.actions > span {
+  font-size: 13px;
+  color: #415867;
+  margin-right: auto;
+}
+.actions > select {
+  margin-right: auto;
+  max-width: 52%;
+  min-width: 220px;
+}
+.actions :disabled,
+.remove:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.link,
+.remove {
+  border: 0;
+  background: none;
+  color: #105a98;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.link:hover,
+.remove:enabled:hover {
+  text-decoration: underline;
+}
+.remove {
+  color: #a13130;
+}
+.error,
+.success {
+  padding: 12px 15px;
+  margin: 10px 0 0;
+  line-height: 1.4;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.error {
+  background: #ffefe7;
+  color: #802512;
+}
+.success {
+  background: #e0f6ef;
+  color: #005b4a;
+}
+.form {
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+}
+.card {
+  background: white;
+  border: 1px solid #dce4e9;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 8px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.panel :global(.editor-field) {
+  margin: 0;
+}
+.panel :global(.editor-field) > span {
+  font-size: 13px;
+  color: #304859;
+}
+.panel select {
+  font-size: 14px;
+  background: white;
+  color: #223d51;
+  padding: 10px;
+  border: 1px solid #c2d0da;
+  border-radius: 5px;
+  min-height: 42px;
+}
+.panel h2 {
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 0;
+}
+.parties,
+.two,
+.four {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.parties h2 {
+  color: #087567;
+}
+.four {
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+}
+.itemHeader,
+.itemHeader label,
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.itemHeader label {
+  font-size: 13px;
+  color: #304859;
+}
+.help {
+  color: #4a6171;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(138px, 2.25fr) minmax(78px, 1fr) minmax(72px, 0.8fr) minmax(
+      58px,
+      0.72fr
+    ) minmax(79px, 1fr) minmax(62px, 0.74fr) minmax(88px, 1.1fr) 24px;
+  gap: 10px;
+  align-items: end;
+  border-top: 1px solid #e2e9ee;
+  padding-top: 16px;
+}
+.item:not(:has(.spacer)) .amount {
+  grid-column: auto;
+}
+.item:has(.spacer) {
+  grid-template-columns: minmax(180px, 2.5fr) 1fr 0.9fr 0.85fr 1.25fr 1.2fr 24px;
+}
+.spacer {
+  display: none;
+}
+.item :global(.editor-field) > input {
+  padding: 9px 8px;
+}
+.item :global(.editor-field) > span {
+  font-size: 12px;
+}
+.item .remove {
+  font-size: 21px;
+  height: 42px;
+  line-height: 1;
+}
+.amount {
+  font-size: 12px;
+  color: #304859;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.amount strong {
+  display: block;
+  padding-top: 20px;
+  min-height: 50px;
+  font-size: 14px;
+  color: var(--navy);
+  font-weight: 550;
+}
+.summary {
+  align-items: flex-start;
+  padding-top: 16px;
+  border-top: 1px solid #dce4e9;
+}
+.summary > div {
+  min-width: min(260px, 100%);
+  display: grid;
+  gap: 8px;
+  color: #466072;
+  font-size: 13px;
+}
+.summary > div > * {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.summary b {
+  font-weight: 500;
+}
+.summary strong {
+  font-size: 19px;
+  color: #006d64;
+}
+.card summary {
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #153852;
+}
+.card details[open] summary {
+  margin-bottom: 18px;
+}
+.card details {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #dce4e9;
+}
+.dialog {
+  position: fixed;
+  margin: auto;
+  width: min(530px, 95vw);
+  max-height: 90dvh;
+  border: 0;
+  padding: 25px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 20px 60px #08233636;
+}
+.dialog::backdrop {
+  background: #071d31aa;
+}
+.dialog > .help {
+  margin: 9px 0 16px;
+}
+.dialog .form {
+  gap: 14px;
+}
+.dialog .actions {
+  justify-content: flex-end;
+}
+@media (max-width: 1210px) {
+  .item,
+  .item:has(.spacer) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 30px;
+    gap: 12px;
+  }
+  .item > :first-child {
+    grid-column: span 3;
+  }
+  .item .remove {
+    grid-row: 1;
+    grid-column: 5;
+  }
+  .amount {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+  }
+  .amount strong {
+    padding: 0;
+    min-height: 0;
+  }
+  .item:not(:has(.spacer)) .amount {
+    grid-column: 1/-1;
+  }
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1000px) {
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    padding: 17px;
+  }
+  .actions > span {
+    width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .panel .actions > select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .bar .actions > span {
+    display: none;
+  }
+  .bar .actions :global(.editor-button) {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 7px;
+    flex: 1 1 32%;
+  }
+  .bar .link {
+    flex: 0 1 20%;
+    font-size: 12px;
+  }
+  .card,
+  .form,
+  .parties {
+    gap: 15px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .parties,
+  .four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .item,
+  .item:has(.spacer) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+    gap: 12px;
+  }
+  .item > :first-child {
+    grid-column: span 2;
+  }
+  .item .remove {
+    grid-column: 3;
+  }
+  .item > :nth-child(3),
+  .item > :nth-child(5) {
+    grid-column: 2/4;
+  }
+  .item .amount,
+  .item:not(:has(.spacer)) .amount {
+    grid-column: 1/-1;
+  }
+  .summary > div {
+    width: 100%;
+  }
+  .itemHeader label {
+    width: 100%;
+  }
+  .panel select {
+    max-width: 100%;
+  }
+  .dialog {
+    padding: 18px;
+  }
+}

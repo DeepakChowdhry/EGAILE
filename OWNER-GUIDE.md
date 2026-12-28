@@ -67,3 +67,14 @@ Sign in with your owner account at [Admin → Analytics](https://www.egaile.com/
 - Reports start at deployment. There is no import of historical data. Admin, previews, static files, sitemaps and API requests are excluded. The system skips recognised prefetches and signed-in staff sessions.
 
 The dashboard reads private daily totals from the existing database. A public page load normally adds one database write, with an additional write for a consenting browser’s first visit each day. Analytics does not store IP addresses, visitor IDs, query strings, raw user agents or form data. Google Analytics remains independently controlled by its environment settings.
+
+## Business documents
+
+Sign in as an owner and open [Documents](https://www.egaile.com/admin?tab=documents). Choose Invoice, Quotation, Purchase order, Purchase requisition or Bill of materials.
+
+1. Enter the number, dates, company details and items. Use a distinct number for each issued document. GSTIN, references, delivery details, payment instructions, notes and terms are editable. Use **Insert suggested wording** for a short starting point.
+2. Enter unit rates in INR before tax. For GST, select **CGST + SGST** or **IGST** and enter the combined percentage for each line. Verify the values and applicable tax treatment before sharing. Leave all rates blank for a quantity-only requisition or BOM.
+3. Use **Save draft** for unfinished work. Only owners can reopen drafts. The menu shows the 50 most recent saves first. Use **Load older drafts** for the next 50. **Make a copy** clears the number and dates. Save a separate PDF for your records.
+4. Use **Preview PDF** to check the details. **Download PDF** saves a file for sharing. **Email PDF** lets you edit the recipient, subject and message. Download the attached-PDF email draft (.eml) for a compatible mail app or use **Send email** if the site's Resend integration is configured. Direct sending requires confirmation.
+
+Saving, downloading and sending are separate actions. None publishes a document on the website. The tool does not verify GST registrations, file returns or register e-invoices.

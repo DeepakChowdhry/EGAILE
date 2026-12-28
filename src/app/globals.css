@@ -1002,6 +1002,7 @@ p {
   font-size: 15px;
 }
 .workspace-sidebar {
+  overflow-y: auto;
   position: sticky;
   top: 0;
   height: 100dvh;

@@ -11,6 +11,7 @@ export interface Store {
     collection: string,
     limit?: number,
     order?: string,
+    afterId?: string,
   ): Promise<Stored<T>[]>;
   find<T extends RecordData>(
     collection: string,
@@ -48,7 +49,7 @@ async function localStore(): Promise<Store> {
         .get(valid(c), valid(id));
       return row ? (JSON.parse(String(row.body)) as T) : null;
     },
-    async list<T extends RecordData>(c: string, limit = 100, order?: string) {
+    async list<T extends RecordData>(c: string, limit = 100, order?: string, afterId?: string) {
       const rows = sqlite!
         .prepare('SELECT id,body FROM documents WHERE collection=?')
         .all(valid(c));
@@ -58,7 +59,9 @@ async function localStore(): Promise<Store> {
       })) as Stored<T>[];
       if (order)
         result.sort((a, b) => String(b[order] || '').localeCompare(String(a[order] || '')));
-      return result.slice(0, limit);
+      const offset = afterId ? result.findIndex((row) => row.id === afterId) + 1 : 0;
+      if (afterId && !offset) throw new Error('NOT_FOUND');
+      return result.slice(offset, offset + limit);
     },
     async find<T extends RecordData>(
       c: string,
@@ -103,9 +106,15 @@ function cloudStore(db: Firestore, tx?: Transaction): Store {
       const snap = tx ? await tx.get(ref) : await ref.get();
       return snap.exists ? (snap.data() as T) : null;
     },
-    async list<T extends RecordData>(c: string, limit = 100, order?: string) {
+    async list<T extends RecordData>(c: string, limit = 100, order?: string, afterId?: string) {
       let query = db.collection(valid(c)).limit(limit);
       if (order) query = query.orderBy(valid(order), 'desc');
+      if (afterId) {
+        const ref = db.collection(valid(c)).doc(valid(afterId));
+        const cursor = tx ? await tx.get(ref) : await ref.get();
+        if (!cursor.exists) throw new Error('NOT_FOUND');
+        query = query.startAfter(cursor);
+      }
       const snap = tx ? await tx.get(query) : await query.get();
       return snap.docs.map((d) => ({ ...d.data(), id: d.id })) as Stored<T>[];
     },
@@ -165,8 +174,8 @@ export async function readStore(): Promise<Store> {
   // The local adapter shares one connection: serialise external reads as well as writes.
   return {
     get: <T extends RecordData>(c: string, id: string) => transaction((db) => db.get<T>(c, id)),
-    list: <T extends RecordData>(c: string, limit?: number, order?: string) =>
-      transaction((db) => db.list<T>(c, limit, order)),
+    list: <T extends RecordData>(c: string, limit?: number, order?: string, afterId?: string) =>
+      transaction((db) => db.list<T>(c, limit, order, afterId)),
     find: <T extends RecordData>(
       c: string,
       field: string,

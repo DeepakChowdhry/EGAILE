@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AudiencePanel } from './AudiencePanel';
@@ -7,6 +8,7 @@ import { Members } from './Members';
 import { BrandLogo } from './BrandLogo';
 import type { Permission } from '@/lib/permissions';
 import { pagePath, type SiteContent, type ContentPage, type Section } from '@/lib/content';
+const DocumentsPanel = dynamic(() => import('./DocumentsPanel'));
 type HistoryRow = {
   id: unknown;
   created_at: unknown;
@@ -23,6 +25,7 @@ type Lead = {
 type Tab =
   | 'overview'
   | 'analytics'
+  | 'documents'
   | 'hero'
   | 'sections'
   | 'pages'
@@ -60,7 +63,7 @@ function Field({
 export function Editor({
   initial,
   initialVersion,
-  analytics,
+  initialTab,
   initialHistory,
   initialLeads,
   capabilities,
@@ -69,7 +72,7 @@ export function Editor({
 }: {
   initial: SiteContent;
   initialVersion: number;
-  analytics: boolean;
+  initialTab: 'overview' | 'analytics' | 'documents';
   initialHistory: HistoryRow[];
   initialLeads: unknown[];
   capabilities: Permission[];
@@ -78,7 +81,8 @@ export function Editor({
 }) {
   const [site, setSite] = useState(initial),
     [version, setVersion] = useState(initialVersion),
-    [tab, setTab] = useState<Tab>(analytics ? 'analytics' : 'overview'),
+    [tab, setTab] = useState<Tab>(initialTab),
+    [documentDirty, setDocumentDirty] = useState(false),
     [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(''),
@@ -92,15 +96,16 @@ export function Editor({
   const router = useRouter();
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (dirty) {
+      if (dirty || documentDirty) {
         event.preventDefault();
         event.returnValue = '';
       }
     };
     addEventListener('beforeunload', warn);
     return () => removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, documentDirty]);
   async function signout() {
+    if (documentDirty && !confirm('Discard unsaved document changes and sign out?')) return;
     await fetch('/api/owner', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -312,6 +317,7 @@ export function Editor({
   }[] = [
     { id: 'overview', label: 'Overview', icon: '◈' },
     { id: 'analytics', label: 'Analytics', icon: '▥' },
+    { id: 'documents', label: 'Documents', icon: '▤' },
     { id: 'hero', label: 'Landing hero', icon: '◉' },
     { id: 'sections', label: 'Homepage sections', icon: '▤' },
     { id: 'pages', label: 'Pages & services', icon: '▧' },
@@ -322,10 +328,12 @@ export function Editor({
   ].filter(
     (n) =>
       n.id === 'overview' ||
+      (n.id === 'documents' && allowed('documents.manage')) ||
       (n.id === 'analytics' && allowed('analytics.read')) ||
       (n.id === 'enquiries' && allowed('leads.read')) ||
       (n.id === 'members' && allowed('members.manage')) ||
-      (!['enquiries', 'members', 'analytics'].includes(n.id) && allowed('content.read')),
+      (!['enquiries', 'members', 'analytics', 'documents'].includes(n.id) &&
+        allowed('content.read')),
   ) as { id: Tab; label: string; icon: string }[];
   return (
     <div className="workspace">
@@ -340,6 +348,10 @@ export function Editor({
               key={n.id}
               aria-current={tab === n.id ? 'page' : undefined}
               onClick={() => {
+                if (tab === 'documents' && n.id !== tab && documentDirty) {
+                  if (!confirm('Discard unsaved document changes?')) return;
+                  setDocumentDirty(false);
+                }
                 setTab(n.id);
                 setNotice('');
                 setError('');
@@ -358,50 +370,40 @@ export function Editor({
           <Link href="/" target="_blank">
             Open website ↗
           </Link>
-          <button
-            onClick={async () => {
-              await fetch('/api/owner', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'logout' }),
-              });
-              router.push('/admin/login');
-              router.refresh();
-            }}
-          >
-            Sign out
-          </button>
+          <button onClick={signout}>Sign out</button>
         </div>
       </aside>
       <div className="workspace-main">
-        <header className="workspace-toolbar">
-          <div>
-            <strong>{dirty ? 'Unsaved changes' : 'Content up to date'}</strong>
-            <small>Draft version {version}</small>
-          </div>
-          <div>
-            <a href="/preview" target="_blank" rel="noreferrer" className="editor-button">
-              Preview draft ↗
-            </a>
-            <button
-              disabled={busy || !allowed('content.write')}
-              className="editor-button"
-              onClick={() => contentAction('save')}
-            >
-              Save draft
-            </button>
-            <button
-              disabled={busy || !allowed('content.publish')}
-              className="editor-button filled"
-              onClick={() => contentAction('publish')}
-            >
-              {busy ? 'Working…' : 'Publish changes ↗'}
-            </button>
-            <button className="editor-button" onClick={signout}>
-              Sign out
-            </button>
-          </div>
-        </header>
+        {tab !== 'documents' && (
+          <header className="workspace-toolbar">
+            <div>
+              <strong>{dirty ? 'Unsaved changes' : 'Content up to date'}</strong>
+              <small>Draft version {version}</small>
+            </div>
+            <div>
+              <a href="/preview" target="_blank" rel="noreferrer" className="editor-button">
+                Preview draft ↗
+              </a>
+              <button
+                disabled={busy || !allowed('content.write')}
+                className="editor-button"
+                onClick={() => contentAction('save')}
+              >
+                Save draft
+              </button>
+              <button
+                disabled={busy || !allowed('content.publish')}
+                className="editor-button filled"
+                onClick={() => contentAction('publish')}
+              >
+                {busy ? 'Working…' : 'Publish changes ↗'}
+              </button>
+              <button className="editor-button" onClick={signout}>
+                Sign out
+              </button>
+            </div>
+          </header>
+        )}
         <main className="workspace-content">
           <div className="workspace-title">
             <p className="eyebrow">EGAILE / MANAGE YOUR WEBSITE</p>
@@ -409,6 +411,7 @@ export function Editor({
             <p>
               {
                 {
+                  documents: 'Create a document, save a private draft or share a PDF.',
                   analytics: 'See who visits your public pages and which AI tools request them.',
                   overview:
                     'Your content. Your decisions. A simple place to keep everything moving.',
@@ -434,6 +437,9 @@ export function Editor({
             <div className="editor-alert success" role="status">
               {notice}
             </div>
+          )}
+          {tab === 'documents' && allowed('documents.manage') && (
+            <DocumentsPanel dirty={documentDirty} setDirty={setDocumentDirty} signout={signout} />
           )}
           {tab === 'analytics' && allowed('analytics.read') && <AudiencePanel local={local} />}
           {tab === 'overview' && (
